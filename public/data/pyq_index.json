@@ -1,146 +1,232 @@
 [
   {
-    "id": "CS22025",
-    "year": 2025,
-    "set": 2,
-    "label": "GATE CS 2025 (Set 2)",
-    "filename": "CS22025.pdf",
-    "pdfUrl": "/papers/CS22025.pdf",
+    "id": "2026_gate_2026_cs_set_1_question_paper",
+    "year": 2026,
+    "set": 1,
+    "sessionLabel": "Set 1",
+    "label": "GATE CS 2026 \u2014 Set 1",
+    "filename": "gate_2026_cs_set_1_question_paper.md",
+    "pdfUrl": "",
     "questionCount": 65
   },
   {
-    "id": "CS12025",
+    "id": "2026_gate_2026_cs_set_2_question_paper",
+    "year": 2026,
+    "set": 2,
+    "sessionLabel": "Set 2",
+    "label": "GATE CS 2026 \u2014 Set 2",
+    "filename": "gate_2026_cs_set_2_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2025_gate_2025_cs_set_1_question_paper",
     "year": 2025,
     "set": 1,
-    "label": "GATE CS 2025 (Set 1)",
-    "filename": "CS12025.pdf",
-    "pdfUrl": "/papers/CS12025.pdf",
+    "sessionLabel": "Set 1",
+    "label": "GATE CS 2025 \u2014 Set 1",
+    "filename": "gate_2025_cs_set_1_question_paper.md",
+    "pdfUrl": "",
     "questionCount": 65
   },
   {
-    "id": "CS22024",
-    "year": 2024,
+    "id": "2025_gate_2025_cs_set_2_question_paper",
+    "year": 2025,
     "set": 2,
-    "label": "GATE CS 2024 (Set 2)",
-    "filename": "CS22024.pdf",
-    "pdfUrl": "/papers/CS22024.pdf",
+    "sessionLabel": "Set 2",
+    "label": "GATE CS 2025 \u2014 Set 2",
+    "filename": "gate_2025_cs_set_2_question_paper.md",
+    "pdfUrl": "",
     "questionCount": 65
   },
   {
-    "id": "CS12024",
+    "id": "2024_gate_2024_cs_set_1_question_paper",
     "year": 2024,
     "set": 1,
-    "label": "GATE CS 2024 (Set 1)",
-    "filename": "CS12024.pdf",
-    "pdfUrl": "/papers/CS12024.pdf",
+    "sessionLabel": "Set 1",
+    "label": "GATE CS 2024 \u2014 Set 1",
+    "filename": "gate_2024_cs_set_1_question_paper.md",
+    "pdfUrl": "",
     "questionCount": 65
   },
   {
-    "id": "CS2023",
+    "id": "2024_gate_2024_cs_set_2_question_paper",
+    "year": 2024,
+    "set": 2,
+    "sessionLabel": "Set 2",
+    "label": "GATE CS 2024 \u2014 Set 2",
+    "filename": "gate_2024_cs_set_2_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2023_gate_2023_cs_question_paper",
     "year": 2023,
     "set": 1,
+    "sessionLabel": "Single Session",
     "label": "GATE CS 2023",
-    "filename": "CS2023.pdf",
-    "pdfUrl": "/papers/CS2023.pdf",
+    "filename": "gate_2023_cs_question_paper.md",
+    "pdfUrl": "",
     "questionCount": 65
   },
   {
-    "id": "CS2022",
+    "id": "2022_gate_2022_cs_question_paper",
     "year": 2022,
     "set": 1,
+    "sessionLabel": "Single Session",
     "label": "GATE CS 2022",
-    "filename": "CS2022.pdf",
-    "pdfUrl": "/papers/CS2022.pdf",
+    "filename": "gate_2022_cs_question_paper.md",
+    "pdfUrl": "",
     "questionCount": 65
   },
   {
-    "id": "CS22021",
-    "year": 2021,
-    "set": 2,
-    "label": "GATE CS 2021 (Set 2)",
-    "filename": "CS22021.pdf",
-    "pdfUrl": "/papers/CS22021.pdf",
-    "questionCount": 0
-  },
-  {
-    "id": "CS12021",
+    "id": "2021_gate_2021_cs_set_1_question_paper",
     "year": 2021,
     "set": 1,
-    "label": "GATE CS 2021 (Set 1)",
-    "filename": "CS12021.pdf",
-    "pdfUrl": "/papers/CS12021.pdf",
-    "questionCount": 0
+    "sessionLabel": "Set 1",
+    "label": "GATE CS 2021 \u2014 Set 1",
+    "filename": "gate_2021_cs_set_1_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
   },
   {
-    "id": "CS2020",
+    "id": "2021_gate_2021_cs_set_2_question_paper",
+    "year": 2021,
+    "set": 2,
+    "sessionLabel": "Set 2",
+    "label": "GATE CS 2021 \u2014 Set 2",
+    "filename": "gate_2021_cs_set_2_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2020_gate_2020_cs_question_paper",
     "year": 2020,
     "set": 1,
+    "sessionLabel": "Single Session",
     "label": "GATE CS 2020",
-    "filename": "CS2020.pdf",
-    "pdfUrl": "/papers/CS2020.pdf",
-    "questionCount": 3
+    "filename": "gate_2020_cs_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
   },
   {
-    "id": "CS2019",
+    "id": "2019_gate_2019_cs_question_paper",
     "year": 2019,
     "set": 1,
+    "sessionLabel": "Single Session",
     "label": "GATE CS 2019",
-    "filename": "CS2019.pdf",
-    "pdfUrl": "/papers/CS2019.pdf",
-    "questionCount": 0
+    "filename": "gate_2019_cs_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
   },
   {
-    "id": "CS2018",
+    "id": "2018_gate_2018_cs_question_paper",
     "year": 2018,
     "set": 1,
+    "sessionLabel": "Single Session",
     "label": "GATE CS 2018",
-    "filename": "CS2018.pdf",
-    "pdfUrl": "/papers/CS2018.pdf",
-    "questionCount": 55
+    "filename": "gate_2018_cs_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
   },
   {
-    "id": "CS22017",
+    "id": "2017_gate_2017_cs_session_1_question_paper",
+    "year": 2017,
+    "set": 1,
+    "sessionLabel": "Session 1",
+    "label": "GATE CS 2017 \u2014 Session 1",
+    "filename": "gate_2017_cs_session_1_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2017_gate_2017_cs_session_2_question_paper",
     "year": 2017,
     "set": 2,
-    "label": "GATE CS 2017 (Set 2)",
-    "filename": "CS22017.pdf",
-    "pdfUrl": "/papers/CS22017.pdf",
-    "questionCount": 0
+    "sessionLabel": "Session 2",
+    "label": "GATE CS 2017 \u2014 Session 2",
+    "filename": "gate_2017_cs_session_2_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
   },
   {
-    "id": "CS12017",
-    "year": 2017,
-    "set": 1,
-    "label": "GATE CS 2017 (Set 1)",
-    "filename": "CS12017.pdf",
-    "pdfUrl": "/papers/CS12017.pdf",
-    "questionCount": 0
-  },
-  {
-    "id": "CS2016",
+    "id": "2016_gate_2016_cs_session_1_question_paper",
     "year": 2016,
     "set": 1,
-    "label": "GATE CS 2016",
-    "filename": "CS2016.pdf",
-    "pdfUrl": "/papers/CS2016.pdf",
-    "questionCount": 55
+    "sessionLabel": "Session 1",
+    "label": "GATE CS 2016 \u2014 Session 1",
+    "filename": "gate_2016_cs_session_1_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
   },
   {
-    "id": "CS2015",
+    "id": "2016_gate_2016_cs_session_2_question_paper",
+    "year": 2016,
+    "set": 2,
+    "sessionLabel": "Session 2",
+    "label": "GATE CS 2016 \u2014 Session 2",
+    "filename": "gate_2016_cs_session_2_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2015_gate_2015_cs_session_1_question_paper",
     "year": 2015,
     "set": 1,
-    "label": "GATE CS 2015",
-    "filename": "CS2015.pdf",
-    "pdfUrl": "/papers/CS2015.pdf",
-    "questionCount": 2
+    "sessionLabel": "Session 1",
+    "label": "GATE CS 2015 \u2014 Session 1",
+    "filename": "gate_2015_cs_session_1_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
   },
   {
-    "id": "CS2014",
+    "id": "2015_gate_2015_cs_session_2_question_paper",
+    "year": 2015,
+    "set": 2,
+    "sessionLabel": "Session 2",
+    "label": "GATE CS 2015 \u2014 Session 2",
+    "filename": "gate_2015_cs_session_2_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2015_gate_2015_cs_session_3_question_paper",
+    "year": 2015,
+    "set": 3,
+    "sessionLabel": "Session 3",
+    "label": "GATE CS 2015 \u2014 Session 3",
+    "filename": "gate_2015_cs_session_3_question_paper.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2014_GATE_2014_CS_Session_1_with_answer_key",
     "year": 2014,
     "set": 1,
-    "label": "GATE CS 2014",
-    "filename": "CS2014.pdf",
-    "pdfUrl": "/papers/CS2014.pdf",
-    "questionCount": 55
+    "sessionLabel": "Session 1",
+    "label": "GATE CS 2014 \u2014 Session 1",
+    "filename": "GATE_2014_CS_Session_1_with_answer_key.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2014_GATE_2014_CS_Session_2_with_answer_key",
+    "year": 2014,
+    "set": 2,
+    "sessionLabel": "Session 2",
+    "label": "GATE CS 2014 \u2014 Session 2",
+    "filename": "GATE_2014_CS_Session_2_with_answer_key.md",
+    "pdfUrl": "",
+    "questionCount": 65
+  },
+  {
+    "id": "2014_GATE_2014_CS_Session_3_with_answer_key",
+    "year": 2014,
+    "set": 3,
+    "sessionLabel": "Session 3",
+    "label": "GATE CS 2014 \u2014 Session 3",
+    "filename": "GATE_2014_CS_Session_3_with_answer_key.md",
+    "pdfUrl": "",
+    "questionCount": 65
   }
 ]

@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Layers, FileCheck2, BarChart3, Zap } from 'lucide-react';
+import { BookOpen, Layers, FileCheck2, BarChart3, Download, Zap } from 'lucide-react';
 import type { AppView, MockTestResult } from './types';
+import { LandingPage } from './components/LandingPage';
 import { NotesVault } from './components/NotesVault';
 import { PracticeArea } from './components/PracticeArea';
 import { MockTestArea } from './components/MockTestArea';
+import { DownloadsArea } from './components/DownloadsArea';
 import { AnalyticsDashboard } from './components/AnalyticsDashboard';
 
-const VALID_VIEWS: AppView[] = ['notes', 'practice', 'mock', 'analytics'];
+const VALID_VIEWS: AppView[] = ['landing', 'notes', 'practice', 'mock', 'downloads', 'analytics'];
 
 function getViewFromUrl(): AppView {
   const path = window.location.pathname.replace(/^\/+|\/+$/g, '') as AppView;
   if (VALID_VIEWS.includes(path)) return path;
   const hash = window.location.hash.replace(/^#\/?/, '') as AppView;
   if (VALID_VIEWS.includes(hash)) return hash;
-  return 'notes';
+  return 'landing';
 }
 
 export function App() {
@@ -23,7 +25,9 @@ export function App() {
 
   const navigate = (next: AppView) => {
     setView(next);
-    window.history.pushState({}, '', `/${next}`);
+    const url = next === 'landing' ? '/' : `/${next}`;
+    window.history.pushState({}, '', url);
+    window.scrollTo(0, 0);
   };
 
   useEffect(() => {
@@ -42,29 +46,38 @@ export function App() {
     navigate('analytics');
   };
 
+  if (view === 'landing') {
+    return <LandingPage onNavigate={navigate} />;
+  }
+
   const navItems: { id: AppView; label: string; icon: React.ReactNode }[] = [
     { id: 'notes', label: 'Study Guide', icon: <BookOpen className="w-3.5 h-3.5" /> },
     { id: 'practice', label: 'Practice Area', icon: <Layers className="w-3.5 h-3.5" /> },
-    { id: 'mock', label: 'PYQ Mock Tests', icon: <FileCheck2 className="w-3.5 h-3.5" /> },
-    { id: 'analytics', label: 'Results & Weak Areas', icon: <BarChart3 className="w-3.5 h-3.5" /> },
+    { id: 'mock', label: 'Mock Tests', icon: <FileCheck2 className="w-3.5 h-3.5" /> },
+    { id: 'downloads', label: 'Downloads', icon: <Download className="w-3.5 h-3.5" /> },
+    { id: 'analytics', label: 'Results', icon: <BarChart3 className="w-3.5 h-3.5" /> },
   ];
 
   return (
     <div className="h-screen flex flex-col max-w-[1380px] mx-auto px-4 py-3.5 gap-3">
       {/* Deskline-style Full-Width Pill Topbar */}
       <header className="rounded-full border border-[#E4E2DC] bg-white/95 backdrop-blur-md px-4 py-2 flex items-center justify-between shadow-[0_4px_20px_rgba(15,23,42,0.04)] shrink-0">
-        <div className="flex items-center gap-3">
+        <button
+          onClick={() => navigate('landing')}
+          className="flex items-center gap-3 cursor-pointer"
+          title="Back to overview"
+        >
           <div className="w-8 h-8 rounded-full bg-[#0F172A] flex items-center justify-center text-white">
             <Zap className="w-4 h-4" />
           </div>
           <div className="flex items-center gap-2.5">
-            <span className="font-bold text-sm tracking-tight text-[#0F172A]">GATE CS</span>
-            <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+            <span className="font-bold text-sm tracking-tight text-[#0F172A]">GATEkeeper</span>
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-              2,241 Qs • 2014–2025 PYQs
+              2014–2026 • 23 Papers
             </span>
           </div>
-        </div>
+        </button>
 
         <nav className="flex items-center gap-1 bg-[#F4F2ED] p-1 rounded-full border border-[#E4E2DC]">
           {navItems.map((item) => (
@@ -95,6 +108,11 @@ export function App() {
         {view === 'mock' && (
           <div className="flex-1 overflow-y-auto flex flex-col">
             <MockTestArea onTestComplete={handleTestComplete} />
+          </div>
+        )}
+        {view === 'downloads' && (
+          <div className="flex-1 overflow-y-auto">
+            <DownloadsArea />
           </div>
         )}
         {view === 'analytics' && (

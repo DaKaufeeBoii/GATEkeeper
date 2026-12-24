@@ -30,6 +30,7 @@ export interface PyqPaperMeta {
   id: string;
   year: number;
   set: number;
+  sessionLabel?: string;
   label: string;
   filename: string;
   pdfUrl: string;
@@ -39,6 +40,7 @@ export interface PyqPaperMeta {
 export interface PyqQuestion {
   id: string;
   qnum: number;
+  localQnum?: number;
   section: 'General Aptitude' | 'Computer Science';
   marks: 1 | 2;
   type: QuestionType;
@@ -113,4 +115,4 @@ export interface MistakeEntry {
   timestamp: string;
 }
 
-export type AppView = 'notes' | 'practice' | 'mock' | 'analytics';
+export type AppView = 'landing' | 'notes' | 'practice' | 'mock' | 'downloads' | 'analytics';

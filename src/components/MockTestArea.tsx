@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Clock, FileText, Play, Flag, CheckSquare, RotateCcw, Send } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import { Clock, Play, Flag, CheckSquare, RotateCcw, Send, ArrowLeft } from 'lucide-react';
 import type { MockTestResult, PaletteStatus, PyqPaperMeta, PyqQuestion, QuestionAttempt } from '../types';
 import { saveMockResult } from '../utils/storage';
 
@@ -11,6 +15,7 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
   const [papers, setPapers] = useState<PyqPaperMeta[]>([]);
   const [allPapersData, setAllPapersData] = useState<Record<string, PyqQuestion[]>>({});
   const [loading, setLoading] = useState(true);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
 
   const [activePaper, setActivePaper] = useState<PyqPaperMeta | null>(null);
   const [questions, setQuestions] = useState<PyqQuestion[]>([]);
@@ -19,7 +24,6 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
   const [statuses, setStatuses] = useState<Record<number, PaletteStatus>>({});
   const [secondsLeft, setSecondsLeft] = useState(180 * 60);
   const [isTimed, setIsTimed] = useState(true);
-  const [showPdf, setShowPdf] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -29,6 +33,9 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
       .then(([idx, data]) => {
         setPapers(idx);
         setAllPapersData(data);
+        if (idx.length > 0) {
+          setSelectedYear(idx[0].year);
+        }
       })
       .finally(() => setLoading(false));
   }, []);
@@ -49,33 +56,25 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePaper, isTimed]);
 
+  const years = useMemo(() => {
+    const s = new Set(papers.map((p) => p.year));
+    return Array.from(s).sort((a, b) => b - a);
+  }, [papers]);
+
+  const yearSessions = useMemo(
+    () => papers.filter((p) => p.year === selectedYear),
+    [papers, selectedYear]
+  );
+
   const startTest = (paper: PyqPaperMeta, timed: boolean) => {
     const qs = allPapersData[paper.id] || [];
-    const finalQs: PyqQuestion[] =
-      qs.length > 0
-        ? qs
-        : Array.from({ length: 65 }, (_, i) => {
-            const qnum = i + 1;
-            return {
-              id: `${paper.id}_Q${qnum}`,
-              qnum,
-              section: qnum <= 10 ? 'General Aptitude' : 'Computer Science',
-              marks: qnum <= 5 || (11 <= qnum && qnum <= 35) ? 1 : 2,
-              type: 'MCQ',
-              stem: `Refer to Question ${qnum} in the attached PDF.`,
-              options: { A: 'Option A', B: 'Option B', C: 'Option C', D: 'Option D' },
-              answer: null,
-            };
-          });
-
     setActivePaper(paper);
-    setQuestions(finalQs);
+    setQuestions(qs);
     setCurrentIdx(0);
     setAnswers({});
     setStatuses({ 0: 'not_answered' });
     setSecondsLeft(180 * 60);
     setIsTimed(timed);
-    setShowPdf(true);
   };
 
   const formatTime = (secs: number) => {
@@ -207,35 +206,66 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
   };
 
   if (loading) {
-    return <div className="p-12 text-center text-[#64748B] text-sm">Loading 2014–2025 PYQ papers...</div>;
+    return <div className="p-12 text-center text-[#64748B] text-sm">Loading 2014–2026 mock papers...</div>;
   }
 
+  // Year -> Session Picker
   if (!activePaper) {
     return (
       <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
         <div>
-          <h2 className="font-serif-editorial text-3xl text-[#0F172A]">PYQ Mock Test Area (2014–2025)</h2>
+          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D4ED8]">
+            2014 – 2026 • 23 Papers
+          </div>
+          <h2 className="font-serif-editorial text-3xl text-[#0F172A] mt-1">
+            PYQ Mock Test Area
+          </h2>
           <p className="text-sm text-[#475569] mt-1">
-            Full-length 65-question GATE CS papers with authentic 180-minute timer, negative marking, and side-by-side PDF support.
+            Select a year below, then choose a session/set to launch a full 65-question mock test.
           </p>
         </div>
 
+        {/* Year Selector Pills */}
+        <div className="flex flex-wrap gap-2">
+          {years.map((yr) => {
+            const count = papers.filter((p) => p.year === yr).length;
+            const active = selectedYear === yr;
+            return (
+              <button
+                key={yr}
+                onClick={() => setSelectedYear(yr)}
+                className={`px-4 py-2 rounded-full text-xs font-mono font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white shadow-sm'
+                    : 'bg-[#FAF9F6] border-[#E4E2DC] text-[#334155] hover:border-[#1D4ED8]'
+                }`}
+              >
+                {yr}
+                <span className={`text-[10px] ${active ? 'text-blue-200' : 'text-[#94A3B8]'}`}>
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Sessions for Selected Year */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {papers.map((paper) => (
+          {yearSessions.map((paper) => (
             <div
               key={paper.id}
-              className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-[#C9C6BC] transition-colors"
+              className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-[#C9C6BC] transition-colors"
             >
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] border border-[#C7D2FE]">
-                    {paper.year}
+                    {paper.year} • {paper.sessionLabel || `Set ${paper.set}`}
                   </span>
                   <span className="text-[11px] font-mono text-[#64748B]">
-                    {paper.questionCount > 0 ? `${paper.questionCount} Qs parsed` : 'PDF Mode'}
+                    {paper.questionCount} Qs
                   </span>
                 </div>
-                <h3 className="text-base font-semibold text-[#0F172A] mt-2.5">{paper.label}</h3>
+                <h3 className="text-base font-semibold text-[#0F172A] mt-3">{paper.label}</h3>
                 <p className="text-xs text-[#64748B] mt-1">180 Mins • 100 Marks • GA + Core CS</p>
               </div>
 
@@ -281,6 +311,13 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
       {/* Top Exam Bar */}
       <div className="h-14 px-6 border-b border-[#E4E2DC] bg-[#FAF9F6] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => setActivePaper(null)}
+            className="text-xs text-[#64748B] hover:text-[#0F172A] flex items-center gap-1 cursor-pointer"
+            title="Exit to year picker"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Exit
+          </button>
           <span className="font-semibold text-sm text-[#0F172A]">{activePaper.label}</span>
           <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white border border-[#E4E2DC] text-[#475569]">
             {q.section}
@@ -291,18 +328,6 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setShowPdf((v) => !v)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1.5 cursor-pointer ${
-              showPdf
-                ? 'bg-[#EEF2FF] border-[#C7D2FE] text-[#1D4ED8]'
-                : 'bg-white border-[#E4E2DC] text-[#475569]'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            {showPdf ? 'Hide PDF' : 'View Original PDF'}
-          </button>
-
           {isTimed && (
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E4E2DC] font-mono text-xs font-semibold text-[#B45309]">
               <Clock className="w-3.5 h-3.5" />
@@ -319,34 +344,54 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
         </div>
       </div>
 
-      {/* Main Split */}
+      {/* Main Split: Question + Palette (NO PDF Viewer) */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Question Area */}
         <div className="flex-1 overflow-y-auto p-8 space-y-6 bg-white">
           <div className="flex items-center justify-between">
             <h3 className="font-serif-editorial text-2xl text-[#0F172A]">
-              Question {q.qnum} <span className="text-xs font-mono text-[#64748B] ml-2">({q.type})</span>
+              Question {q.qnum}{' '}
+              <span className="text-xs font-mono text-[#64748B] ml-2">({q.type})</span>
             </h3>
           </div>
 
-          <p className="text-[#0F172A] text-[15px] leading-relaxed whitespace-pre-wrap">{q.stem}</p>
+          <div className="markdown-body max-w-3xl">
+            <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+              {q.stem}
+            </ReactMarkdown>
+          </div>
 
           {Object.keys(q.options).length > 0 ? (
             <div className="space-y-2.5 max-w-2xl">
               {Object.entries(q.options).map(([key, val]) => {
-                const selected = answers[currentIdx] === key;
+                const selected = (answers[currentIdx] || '').split(';').includes(key);
                 return (
                   <button
                     key={key}
-                    onClick={() => setAnswers((prev) => ({ ...prev, [currentIdx]: key }))}
+                    onClick={() => {
+                      if (q.type === 'MSQ') {
+                        const set = new Set((answers[currentIdx] || '').split(';').filter(Boolean));
+                        if (set.has(key)) set.delete(key);
+                        else set.add(key);
+                        setAnswers((prev) => ({
+                          ...prev,
+                          [currentIdx]: Array.from(set).sort().join(';'),
+                        }));
+                      } else {
+                        setAnswers((prev) => ({ ...prev, [currentIdx]: key }));
+                      }
+                    }}
                     className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all flex items-start gap-3 cursor-pointer ${
                       selected
                         ? 'bg-[#EEF2FF] border-[#1D4ED8] text-[#0F172A] font-medium'
                         : 'bg-[#FAF9F6] border-[#E4E2DC] text-[#334155] hover:border-[#C9C6BC]'
                     }`}
                   >
-                    <span className="font-mono font-semibold text-[#1D4ED8]">({key})</span>
-                    <span>{val}</span>
+                    <span className="font-mono font-semibold text-[#1D4ED8] shrink-0">({key})</span>
+                    <span className="min-w-0">
+                      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+                        {val}
+                      </ReactMarkdown>
+                    </span>
                   </button>
                 );
               })}
@@ -357,7 +402,7 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
               value={answers[currentIdx] || ''}
               onChange={(e) => setAnswers((prev) => ({ ...prev, [currentIdx]: e.target.value }))}
               placeholder="Enter numerical answer..."
-              className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-lg px-4 py-2.5 text-sm text-[#0F172A] w-72 focus:outline-none focus:border-[#1D4ED8]"
+              className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-lg px-4 py-2.5 text-sm font-mono text-[#0F172A] w-72 focus:outline-none focus:border-[#1D4ED8]"
             />
           )}
 
@@ -367,13 +412,13 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
               onClick={handleSaveNext}
               className="px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
             >
-              <CheckSquare className="w-3.5 h-3.5" /> Save & Next
+              <CheckSquare className="w-3.5 h-3.5" /> Save &amp; Next
             </button>
             <button
               onClick={handleMarkReviewNext}
               className="px-4 py-2 rounded-full bg-[#F5F3FF] border border-[#DDD6FE] hover:bg-[#EDE9FE] text-[#6D28D9] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
             >
-              <Flag className="w-3.5 h-3.5" /> Mark for Review & Next
+              <Flag className="w-3.5 h-3.5" /> Mark for Review &amp; Next
             </button>
             <button
               onClick={handleClear}
@@ -384,21 +429,10 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
           </div>
         </div>
 
-        {/* Optional PDF Viewer */}
-        {showPdf && (
-          <div className="w-[42%] border-l border-[#E4E2DC] bg-[#F4F2ED]">
-            <iframe
-              src={activePaper.pdfUrl}
-              title={activePaper.label}
-              className="w-full h-full"
-            />
-          </div>
-        )}
-
         {/* Question Palette */}
         <aside className="w-72 shrink-0 border-l border-[#E4E2DC] bg-[#FAF9F6] p-4 overflow-y-auto space-y-4">
           <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#64748B]">
-            Question Palette
+            Question Palette ({questions.length})
           </div>
           <div className="grid grid-cols-5 gap-2">
             {questions.map((item, idx) => (
