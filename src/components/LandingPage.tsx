@@ -23,12 +23,21 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[#475569]">
             <a href="#features" className="hover:text-[#0F172A]">Features</a>
+            <a href="#creator" className="hover:text-[#0F172A]">Creator</a>
             <button onClick={() => onNavigate('downloads')} className="hover:text-[#0F172A] cursor-pointer">
               PDF Downloads
             </button>
             <button onClick={() => onNavigate('notes')} className="hover:text-[#0F172A] cursor-pointer">
               Study Guide
             </button>
+            <a
+              href="https://github.com/DaKaufeeBoii/gate-cs-prep"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#0F172A]"
+            >
+              GitHub ↗
+            </a>
           </nav>
 
           <button
@@ -64,23 +73,39 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => onNavigate('mock')}
-                className="inline-flex items-center divide-x divide-white/20 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-mono uppercase tracking-wider overflow-hidden cursor-pointer"
-              >
-                <span className="px-4 py-3 font-semibold">Enter Workspace</span>
-                <span className="px-4 py-3 flex items-center gap-1.5 text-[#93C5FD]">
-                  Mock Tests <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </button>
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => onNavigate('mock')}
+                  className="inline-flex items-center divide-x divide-white/20 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-mono uppercase tracking-wider overflow-hidden cursor-pointer"
+                >
+                  <span className="px-4 py-3 font-semibold">Enter Workspace</span>
+                  <span className="px-4 py-3 flex items-center gap-1.5 text-[#93C5FD]">
+                    Mock Tests <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </button>
 
-              <button
-                onClick={() => onNavigate('practice')}
-                className="px-4 py-3 rounded-full bg-white border border-[#C9C6BC] hover:border-[#1D4ED8] text-[#0F172A] text-xs font-medium cursor-pointer"
+                <button
+                  onClick={() => onNavigate('practice')}
+                  className="px-4 py-3 rounded-full bg-white border border-[#C9C6BC] hover:border-[#1D4ED8] text-[#0F172A] text-xs font-medium cursor-pointer"
+                >
+                  Browse Practice Bank
+                </button>
+              </div>
+
+              <a
+                href="#creator"
+                className="inline-flex items-center gap-2.5 text-xs text-[#475569] hover:text-[#0F172A]"
               >
-                Browse Practice Bank
-              </button>
+                <img
+                  src="/creator.jpg"
+                  alt="Sai Tarun Reddy Velagala"
+                  className="w-7 h-7 rounded-full object-cover border border-[#C9C6BC]"
+                />
+                <span>
+                  Engineered by <strong className="text-[#0F172A] underline underline-offset-2">Sai Tarun Reddy Velagala</strong> • GATE CS &amp; AI Builder
+                </span>
+              </a>
             </div>
           </div>
 
@@ -219,6 +244,56 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 <p className="text-sm text-[#475569] leading-relaxed">{card.desc}</p>
               </button>
             ))}
+          </div>
+        </section>
+
+        {/* Creator Spotlight */}
+        <section
+          id="creator"
+          className="bg-white border border-[#C9C6BC] rounded-2xl p-8 md:p-10 space-y-6 mb-20"
+        >
+          <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#64748B] border-b border-[#E4E2DC] pb-4">
+            <span>CREATOR // SPOTLIGHT</span>
+            <span>BUILT FOR SERIOUS GATE PREP</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-8 items-center">
+            <img
+              src="/creator.jpg"
+              alt="Sai Tarun Reddy Velagala"
+              className="w-full max-w-[260px] mx-auto aspect-square object-cover rounded-2xl border border-[#E4E2DC] shadow-sm"
+            />
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-[#0F172A]">
+                  Sai Tarun Reddy Velagala
+                </h2>
+                <div className="text-xs font-mono text-[#1D4ED8] mt-1">
+                  @DaKaufeeBoii • Full-Stack &amp; AI Engineer
+                </div>
+              </div>
+              <p className="text-sm text-[#475569] leading-relaxed max-w-2xl">
+                Built GATEkeeper to cut out messy PDFs, broken math formatting, and scattered study tabs. One crisp workspace for structured notes, 4,298 image-preserved practice questions, and full-length 2014–2026 PYQ mock tests.
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href="https://github.com/DaKaufeeBoii"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium"
+                >
+                  GitHub Profile ↗
+                </a>
+                <a
+                  href="https://github.com/DaKaufeeBoii/gate-cs-prep"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-full bg-[#FAF9F6] border border-[#E4E2DC] hover:border-[#1D4ED8] text-[#0F172A] text-xs font-medium"
+                >
+                  Source Code ↗
+                </a>
+              </div>
+            </div>
           </div>
         </section>
       </main>
