@@ -1,0 +1,456 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Bookmark,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import type { PracticeQuestion } from '../types';
+import {
+  addMistakeEntry,
+  getBookmarks,
+  getPracticeAttempts,
+  savePracticeAttempt,
+  toggleBookmark,
+} from '../utils/storage';
+
+interface PracticeAreaProps {
+  initialSubject?: string;
+}
+
+const PAGE_SIZE = 15;
+const CHOICES = ['A', 'B', 'C', 'D'] as const;
+
+function normalizeAnswer(raw: string, type: PracticeQuestion['type']): string {
+  const cleaned = raw.trim().toUpperCase().replace(/\s+/g, '');
+  if (type === 'MSQ') {
+    return cleaned
+      .split(/[;,]/)
+      .filter(Boolean)
+      .sort()
+      .join(';');
+  }
+  return cleaned;
+}
+
+function checkIsCorrect(userAns: string, keyAns: string, type: PracticeQuestion['type']): boolean {
+  if (type === 'MSQ') {
+    return normalizeAnswer(userAns, 'MSQ') === normalizeAnswer(keyAns, 'MSQ');
+  }
+  if (type === 'NAT') {
+    // Support ranges like "1.5 to 1.6" or "2:3" or exact numeric match
+    const uNum = parseFloat(userAns);
+    const kTrim = keyAns.trim();
+    const rangeMatch = kTrim.match(/^(-?\d+(?:\.\d+)?)\s*(?:to|:|-)\s*(-?\d+(?:\.\d+)?)$/i);
+    if (rangeMatch && !Number.isNaN(uNum)) {
+      const lo = parseFloat(rangeMatch[1]);
+      const hi = parseFloat(rangeMatch[2]);
+      return uNum >= Math.min(lo, hi) && uNum <= Math.max(lo, hi);
+    }
+    const kNum = parseFloat(kTrim);
+    if (!Number.isNaN(uNum) && !Number.isNaN(kNum)) {
+      return Math.abs(uNum - kNum) < 0.011;
+    }
+  }
+  return userAns.trim().toUpperCase() === keyAns.trim().toUpperCase();
+}
+
+export function PracticeArea({ initialSubject }: PracticeAreaProps) {
+  const [questions, setQuestions] = useState<PracticeQuestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [subject, setSubject] = useState<string>(initialSubject || 'All');
+  const [subtopic, setSubtopic] = useState<string>('All');
+  const [qType, setQType] = useState<string>('Gradable');
+  const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [page, setPage] = useState(1);
+
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [attempts, setAttempts] = useState(() => getPracticeAttempts());
+  const [bookmarks, setBookmarks] = useState(() => getBookmarks());
+
+  useEffect(() => {
+    fetch('/data/practice_bank.json')
+      .then((res) => res.json())
+      .then((data: PracticeQuestion[]) => setQuestions(data))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    if (initialSubject) {
+      setSubject(initialSubject);
+      setSubtopic('All');
+      setPage(1);
+    }
+  }, [initialSubject]);
+
+  const subjects = useMemo(() => {
+    const set = new Set(questions.map((q) => q.subject));
+    return ['All', ...Array.from(set).sort()];
+  }, [questions]);
+
+  const subtopics = useMemo(() => {
+    const filtered = subject === 'All' ? questions : questions.filter((q) => q.subject === subject);
+    const set = new Set(filtered.map((q) => q.subtopic));
+    return ['All', ...Array.from(set).sort()];
+  }, [questions, subject]);
+
+  const filteredQuestions = useMemo(() => {
+    return questions.filter((q) => {
+      if (
+        subject !== 'All' &&
+        q.subject !== subject &&
+        !q.subject.toLowerCase().includes(subject.toLowerCase())
+      ) {
+        return false;
+      }
+      if (subtopic !== 'All' && q.subtopic !== subtopic) return false;
+      if (qType === 'Gradable' && q.type === 'DESCRIPTIVE') return false;
+      if (qType !== 'All' && qType !== 'Gradable' && q.type !== qType) return false;
+      if (statusFilter === 'Unattempted' && attempts[q.id]) return false;
+      if (statusFilter === 'Wrong' && (!attempts[q.id] || attempts[q.id].isCorrect)) return false;
+      if (statusFilter === 'Bookmarked' && !bookmarks.includes(q.id)) return false;
+      return true;
+    });
+  }, [questions, subject, subtopic, qType, statusFilter, attempts, bookmarks]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / PAGE_SIZE));
+  const pagedQuestions = filteredQuestions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const toggleMsqChoice = (qId: string, letter: string) => {
+    setSelectedAnswers((prev) => {
+      const current = (prev[qId] || '')
+        .split(';')
+        .filter(Boolean);
+      const set = new Set(current);
+      if (set.has(letter)) set.delete(letter);
+      else set.add(letter);
+      return { ...prev, [qId]: Array.from(set).sort().join(';') };
+    });
+    setChecked((prev) => ({ ...prev, [qId]: false }));
+  };
+
+  const handleCheck = (q: PracticeQuestion) => {
+    const userAns = (selectedAnswers[q.id] || '').trim();
+    if (!userAns) return;
+    setChecked((prev) => ({ ...prev, [q.id]: true }));
+
+    if (q.answer) {
+      const isCorrect = checkIsCorrect(userAns, q.answer, q.type);
+      const nextAttempts = savePracticeAttempt({
+        questionId: q.id,
+        subject: q.subject,
+        subtopic: q.subtopic,
+        isCorrect,
+        timestamp: new Date().toISOString(),
+      });
+      setAttempts(nextAttempts);
+
+      if (!isCorrect) {
+        addMistakeEntry({
+          id: `mistake_${q.id}`,
+          questionId: q.id,
+          subject: q.subject,
+          subtopic: q.subtopic,
+          stem: q.source || `${q.volume} — Question ${q.qnum}`,
+          userAnswer: userAns.toUpperCase(),
+          correctAnswer: q.answer.toUpperCase(),
+          reason: 'Practice mistake',
+          timestamp: new Date().toISOString(),
+        });
+      }
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-12 text-center text-[#64748B] text-sm">
+        Loading practice question bank...
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-6 py-6 space-y-6">
+      {/* Header & Filters */}
+      <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Filter className="w-4 h-4 text-[#1D4ED8]" />
+            <h2 className="font-serif-editorial text-2xl text-[#0F172A]">
+              Topic-wise Practice Bank
+            </h2>
+            <span className="text-xs font-mono bg-[#EEF2FF] text-[#1D4ED8] border border-[#C7D2FE] px-2.5 py-0.5 rounded-full">
+              {filteredQuestions.length} questions
+            </span>
+          </div>
+          <div className="text-[11px] font-mono uppercase tracking-wider text-[#64748B]">
+            Exact PDF Crops • Full Math & Diagrams Preserved
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <select
+            value={subject}
+            onChange={(e) => {
+              setSubject(e.target.value);
+              setSubtopic('All');
+              setPage(1);
+            }}
+            className="bg-white border border-[#E4E2DC] rounded-lg px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#1D4ED8]"
+          >
+            {subjects.map((s) => (
+              <option key={s} value={s}>
+                Subject: {s}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={subtopic}
+            onChange={(e) => {
+              setSubtopic(e.target.value);
+              setPage(1);
+            }}
+            className="bg-white border border-[#E4E2DC] rounded-lg px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#1D4ED8]"
+          >
+            {subtopics.map((st) => (
+              <option key={st} value={st}>
+                Subtopic: {st}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={qType}
+            onChange={(e) => {
+              setQType(e.target.value);
+              setPage(1);
+            }}
+            className="bg-white border border-[#E4E2DC] rounded-lg px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#1D4ED8]"
+          >
+            <option value="Gradable">Type: MCQ / MSQ / NAT</option>
+            <option value="MCQ">MCQ Only</option>
+            <option value="MSQ">MSQ Only</option>
+            <option value="NAT">NAT Only</option>
+            <option value="DESCRIPTIVE">Descriptive / Proof</option>
+            <option value="All">All (incl. Descriptive)</option>
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="bg-white border border-[#E4E2DC] rounded-lg px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#1D4ED8]"
+          >
+            <option value="All">Status: All</option>
+            <option value="Unattempted">Unattempted</option>
+            <option value="Wrong">Wrong Only</option>
+            <option value="Bookmarked">Bookmarked</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Questions List */}
+      <div className="space-y-5">
+        {pagedQuestions.map((q) => {
+          const isBookmarked = bookmarks.includes(q.id);
+          const isChecked = checked[q.id];
+          const userAns = selectedAnswers[q.id] || '';
+          const msqSelected = new Set(userAns.split(';').filter(Boolean));
+          const isCorrect =
+            isChecked && q.answer ? checkIsCorrect(userAns, q.answer, q.type) : null;
+
+          const typeBadgeStyle =
+            q.type === 'MCQ'
+              ? 'bg-[#EEF2FF] text-[#1D4ED8] border-[#C7D2FE]'
+              : q.type === 'MSQ'
+              ? 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]'
+              : q.type === 'NAT'
+              ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]'
+              : 'bg-[#F4F2ED] text-[#64748B] border-[#E4E2DC]';
+
+          return (
+            <div
+              key={q.id}
+              className="bg-white border border-[#E4E2DC] rounded-xl p-5 space-y-4 hover:border-[#C9C6BC] transition-colors"
+            >
+              {/* Meta header */}
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                  <span className="font-semibold text-[#1D4ED8]">#{q.qnum}</span>
+                  <span className={`px-2 py-0.5 rounded-full border font-semibold ${typeBadgeStyle}`}>
+                    {q.type}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#F4F2ED] text-[#475569] border border-[#E4E2DC]">
+                    {q.subject}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#FAF9F6] text-[#64748B] border border-[#E4E2DC]">
+                    {q.subtopic}
+                  </span>
+                  <span className="text-[#94A3B8]">
+                    {q.volume} • p.{q.page}
+                  </span>
+                </div>
+
+                <button
+                  onClick={() => setBookmarks(toggleBookmark(q.id))}
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    isBookmarked
+                      ? 'text-[#B45309] bg-[#FFFBEB]'
+                      : 'text-[#94A3B8] hover:text-[#0F172A]'
+                  }`}
+                  title="Bookmark question"
+                >
+                  <Bookmark className="w-4 h-4" fill={isBookmarked ? 'currentColor' : 'none'} />
+                </button>
+              </div>
+
+              {/* Exact cropped PDF question image(s) */}
+              <div className="rounded-lg border border-[#E4E2DC] bg-white overflow-hidden">
+                {q.imageUrls.map((url, idx) => (
+                  <img
+                    key={url}
+                    src={url}
+                    alt={`${q.subject} ${q.qnum}${idx > 0 ? ' (continued)' : ''}`}
+                    loading="lazy"
+                    className="w-full h-auto block"
+                  />
+                ))}
+              </div>
+
+              {/* Interactive answer controls matched to question type */}
+              {q.type === 'MCQ' && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748B] mr-1">
+                    Select one:
+                  </span>
+                  {CHOICES.map((letter) => {
+                    const active = userAns === letter;
+                    return (
+                      <button
+                        key={letter}
+                        onClick={() => {
+                          setSelectedAnswers((prev) => ({ ...prev, [q.id]: letter }));
+                          setChecked((prev) => ({ ...prev, [q.id]: false }));
+                        }}
+                        className={`w-12 h-9 rounded-full border text-sm font-mono font-semibold transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white shadow-sm'
+                            : 'bg-[#FAF9F6] border-[#E4E2DC] text-[#334155] hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
+                        }`}
+                      >
+                        {letter}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {q.type === 'MSQ' && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#6D28D9] mr-1">
+                    Select all that apply:
+                  </span>
+                  {CHOICES.map((letter) => {
+                    const active = msqSelected.has(letter);
+                    return (
+                      <button
+                        key={letter}
+                        onClick={() => toggleMsqChoice(q.id, letter)}
+                        className={`w-12 h-9 rounded-lg border text-sm font-mono font-semibold transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#6D28D9] border-[#6D28D9] text-white shadow-sm'
+                            : 'bg-[#FAF9F6] border-[#E4E2DC] text-[#334155] hover:border-[#6D28D9] hover:text-[#6D28D9]'
+                        }`}
+                      >
+                        {letter}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {q.type === 'NAT' && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#047857]">
+                    Numerical Answer:
+                  </span>
+                  <input
+                    type="text"
+                    value={userAns}
+                    onChange={(e) => {
+                      setSelectedAnswers((prev) => ({ ...prev, [q.id]: e.target.value }));
+                      setChecked((prev) => ({ ...prev, [q.id]: false }));
+                    }}
+                    placeholder="e.g. 42 or 0.75"
+                    className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-lg px-3.5 py-2 text-sm font-mono text-[#0F172A] w-56 focus:outline-none focus:border-[#1D4ED8]"
+                  />
+                </div>
+              )}
+
+              {/* Footer: Check button & Feedback */}
+              {q.type !== 'DESCRIPTIVE' && (
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E4E2DC]">
+                  <button
+                    onClick={() => handleCheck(q)}
+                    disabled={!userAns}
+                    className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-40 text-white transition-colors cursor-pointer"
+                  >
+                    Check Answer
+                  </button>
+
+                  {isChecked && (
+                    <div className="flex items-center gap-2 text-xs font-medium">
+                      {isCorrect === true && (
+                        <span className="flex items-center gap-1.5 text-[#047857] bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#A7F3D0]">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Correct! (Key: {q.answer})
+                        </span>
+                      )}
+                      {isCorrect === false && (
+                        <span className="flex items-center gap-1.5 text-[#B91C1C] bg-[#FEF2F2] px-2.5 py-1 rounded-full border border-[#FECACA]">
+                          <XCircle className="w-3.5 h-3.5" /> Incorrect (Key: {q.answer})
+                        </span>
+                      )}
+                      {isCorrect === null && (
+                        <span className="flex items-center gap-1.5 text-[#B45309] bg-[#FFFBEB] px-2.5 py-1 rounded-full border border-[#FDE68A]">
+                          <AlertTriangle className="w-3.5 h-3.5" /> Answer key unavailable in PDF
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Pagination */}
+      <div className="flex items-center justify-between pt-2">
+        <button
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+          className="px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DC] text-xs font-medium text-[#475569] disabled:opacity-40 flex items-center gap-1 hover:border-[#C9C6BC] cursor-pointer"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" /> Prev
+        </button>
+        <span className="text-xs text-[#64748B] font-mono">
+          Page {page} of {totalPages}
+        </span>
+        <button
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+          className="px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DC] text-xs font-medium text-[#475569] disabled:opacity-40 flex items-center gap-1 hover:border-[#C9C6BC] cursor-pointer"
+        >
+          Next <ChevronRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}

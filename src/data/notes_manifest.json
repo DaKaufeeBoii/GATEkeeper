@@ -1,0 +1,458 @@
+[
+  {
+    "id": "00_Master_Roadmap_and_Resources",
+    "title": "Master Roadmap & Resources",
+    "chapters": [
+      {
+        "id": "00_Master_Roadmap_and_Resources/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/00_Master_Roadmap_and_Resources/README.md"
+      },
+      {
+        "id": "00_Master_Roadmap_and_Resources/Best_Online_Resources_Vault",
+        "title": "Best Online Resources Vault",
+        "filename": "Best_Online_Resources_Vault.md",
+        "url": "/notes/00_Master_Roadmap_and_Resources/Best_Online_Resources_Vault.md"
+      },
+      {
+        "id": "00_Master_Roadmap_and_Resources/Ultimate_Formula_and_CheatSheet",
+        "title": "Ultimate Formula and CheatSheet",
+        "filename": "Ultimate_Formula_and_CheatSheet.md",
+        "url": "/notes/00_Master_Roadmap_and_Resources/Ultimate_Formula_and_CheatSheet.md"
+      }
+    ]
+  },
+  {
+    "id": "01_Engineering_Mathematics",
+    "title": "Engineering Mathematics",
+    "chapters": [
+      {
+        "id": "01_Engineering_Mathematics/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/01_Engineering_Mathematics/README.md"
+      }
+    ]
+  },
+  {
+    "id": "02_Digital_Logic",
+    "title": "Digital Logic",
+    "chapters": [
+      {
+        "id": "02_Digital_Logic/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/02_Digital_Logic/README.md"
+      },
+      {
+        "id": "02_Digital_Logic/01_Boolean_Algebra_and_Minimization",
+        "title": "Boolean Algebra and Minimization",
+        "filename": "01_Boolean_Algebra_and_Minimization.md",
+        "url": "/notes/02_Digital_Logic/01_Boolean_Algebra_and_Minimization.md"
+      },
+      {
+        "id": "02_Digital_Logic/02_Combinational_Circuits",
+        "title": "Combinational Circuits",
+        "filename": "02_Combinational_Circuits.md",
+        "url": "/notes/02_Digital_Logic/02_Combinational_Circuits.md"
+      },
+      {
+        "id": "02_Digital_Logic/03_Sequential_Circuits_and_Counters",
+        "title": "Sequential Circuits and Counters",
+        "filename": "03_Sequential_Circuits_and_Counters.md",
+        "url": "/notes/02_Digital_Logic/03_Sequential_Circuits_and_Counters.md"
+      },
+      {
+        "id": "02_Digital_Logic/04_Number_Representations_and_Computer_Arithmetic",
+        "title": "Number Representations and Computer Arithmetic",
+        "filename": "04_Number_Representations_and_Computer_Arithmetic.md",
+        "url": "/notes/02_Digital_Logic/04_Number_Representations_and_Computer_Arithmetic.md"
+      }
+    ]
+  },
+  {
+    "id": "03_Computer_Organization_and_Architecture",
+    "title": "Computer Organization & Architecture",
+    "chapters": [
+      {
+        "id": "03_Computer_Organization_and_Architecture/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/03_Computer_Organization_and_Architecture/README.md"
+      },
+      {
+        "id": "03_Computer_Organization_and_Architecture/01_Machine_Instructions_and_Addressing_Modes",
+        "title": "Machine Instructions and Addressing Modes",
+        "filename": "01_Machine_Instructions_and_Addressing_Modes.md",
+        "url": "/notes/03_Computer_Organization_and_Architecture/01_Machine_Instructions_and_Addressing_Modes.md"
+      },
+      {
+        "id": "03_Computer_Organization_and_Architecture/02_ALU_Datapath_and_Control_Unit",
+        "title": "ALU Datapath and Control Unit",
+        "filename": "02_ALU_Datapath_and_Control_Unit.md",
+        "url": "/notes/03_Computer_Organization_and_Architecture/02_ALU_Datapath_and_Control_Unit.md"
+      },
+      {
+        "id": "03_Computer_Organization_and_Architecture/03_Instruction_Pipelining_and_Hazards",
+        "title": "Instruction Pipelining and Hazards",
+        "filename": "03_Instruction_Pipelining_and_Hazards.md",
+        "url": "/notes/03_Computer_Organization_and_Architecture/03_Instruction_Pipelining_and_Hazards.md"
+      },
+      {
+        "id": "03_Computer_Organization_and_Architecture/04_Memory_Hierarchy_and_Cache_Mapping",
+        "title": "Memory Hierarchy and Cache Mapping",
+        "filename": "04_Memory_Hierarchy_and_Cache_Mapping.md",
+        "url": "/notes/03_Computer_Organization_and_Architecture/04_Memory_Hierarchy_and_Cache_Mapping.md"
+      },
+      {
+        "id": "03_Computer_Organization_and_Architecture/05_IO_Interface_Interrupts_and_DMA",
+        "title": "IO Interface Interrupts and DMA",
+        "filename": "05_IO_Interface_Interrupts_and_DMA.md",
+        "url": "/notes/03_Computer_Organization_and_Architecture/05_IO_Interface_Interrupts_and_DMA.md"
+      }
+    ]
+  },
+  {
+    "id": "04_Programming_and_Data_Structures",
+    "title": "Programming & Data Structures",
+    "chapters": [
+      {
+        "id": "04_Programming_and_Data_Structures/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/04_Programming_and_Data_Structures/README.md"
+      },
+      {
+        "id": "04_Programming_and_Data_Structures/01_Programming_in_C_and_Recursion",
+        "title": "Programming in C and Recursion",
+        "filename": "01_Programming_in_C_and_Recursion.md",
+        "url": "/notes/04_Programming_and_Data_Structures/01_Programming_in_C_and_Recursion.md"
+      },
+      {
+        "id": "04_Programming_and_Data_Structures/02_Arrays_Stacks_Queues_and_Linked_Lists",
+        "title": "Arrays Stacks Queues and Linked Lists",
+        "filename": "02_Arrays_Stacks_Queues_and_Linked_Lists.md",
+        "url": "/notes/04_Programming_and_Data_Structures/02_Arrays_Stacks_Queues_and_Linked_Lists.md"
+      },
+      {
+        "id": "04_Programming_and_Data_Structures/03_Trees_and_Binary_Search_Trees",
+        "title": "Trees and Binary Search Trees",
+        "filename": "03_Trees_and_Binary_Search_Trees.md",
+        "url": "/notes/04_Programming_and_Data_Structures/03_Trees_and_Binary_Search_Trees.md"
+      },
+      {
+        "id": "04_Programming_and_Data_Structures/04_Binary_Heaps_and_Priority_Queues",
+        "title": "Binary Heaps and Priority Queues",
+        "filename": "04_Binary_Heaps_and_Priority_Queues.md",
+        "url": "/notes/04_Programming_and_Data_Structures/04_Binary_Heaps_and_Priority_Queues.md"
+      },
+      {
+        "id": "04_Programming_and_Data_Structures/05_Graphs_Representations_and_Basics",
+        "title": "Graphs Representations and Basics",
+        "filename": "05_Graphs_Representations_and_Basics.md",
+        "url": "/notes/04_Programming_and_Data_Structures/05_Graphs_Representations_and_Basics.md"
+      }
+    ]
+  },
+  {
+    "id": "05_Algorithms",
+    "title": "Algorithms",
+    "chapters": [
+      {
+        "id": "05_Algorithms/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/05_Algorithms/README.md"
+      },
+      {
+        "id": "05_Algorithms/01_Asymptotic_Analysis_and_Recurrence_Relations",
+        "title": "Asymptotic Analysis and Recurrence Relations",
+        "filename": "01_Asymptotic_Analysis_and_Recurrence_Relations.md",
+        "url": "/notes/05_Algorithms/01_Asymptotic_Analysis_and_Recurrence_Relations.md"
+      },
+      {
+        "id": "05_Algorithms/02_Divide_and_Conquer_Searching_and_Sorting",
+        "title": "Divide and Conquer Searching and Sorting",
+        "filename": "02_Divide_and_Conquer_Searching_and_Sorting.md",
+        "url": "/notes/05_Algorithms/02_Divide_and_Conquer_Searching_and_Sorting.md"
+      },
+      {
+        "id": "05_Algorithms/03_Greedy_Algorithms_and_Dynamic_Programming",
+        "title": "Greedy Algorithms and Dynamic Programming",
+        "filename": "03_Greedy_Algorithms_and_Dynamic_Programming.md",
+        "url": "/notes/05_Algorithms/03_Greedy_Algorithms_and_Dynamic_Programming.md"
+      },
+      {
+        "id": "05_Algorithms/04_Graph_Algorithms_BFS_DFS_MST_Shortest_Paths",
+        "title": "Graph Algorithms BFS DFS MST Shortest Paths",
+        "filename": "04_Graph_Algorithms_BFS_DFS_MST_Shortest_Paths.md",
+        "url": "/notes/05_Algorithms/04_Graph_Algorithms_BFS_DFS_MST_Shortest_Paths.md"
+      },
+      {
+        "id": "05_Algorithms/05_Hashing_and_Complexity_Classes",
+        "title": "Hashing and Complexity Classes",
+        "filename": "05_Hashing_and_Complexity_Classes.md",
+        "url": "/notes/05_Algorithms/05_Hashing_and_Complexity_Classes.md"
+      }
+    ]
+  },
+  {
+    "id": "06_Theory_of_Computation",
+    "title": "Theory of Computation",
+    "chapters": [
+      {
+        "id": "06_Theory_of_Computation/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/06_Theory_of_Computation/README.md"
+      },
+      {
+        "id": "06_Theory_of_Computation/01_Finite_Automata_DFA_NFA_Minimization",
+        "title": "Finite Automata DFA NFA Minimization",
+        "filename": "01_Finite_Automata_DFA_NFA_Minimization.md",
+        "url": "/notes/06_Theory_of_Computation/01_Finite_Automata_DFA_NFA_Minimization.md"
+      },
+      {
+        "id": "06_Theory_of_Computation/02_Regular_Expressions_and_Regular_Languages",
+        "title": "Regular Expressions and Regular Languages",
+        "filename": "02_Regular_Expressions_and_Regular_Languages.md",
+        "url": "/notes/06_Theory_of_Computation/02_Regular_Expressions_and_Regular_Languages.md"
+      },
+      {
+        "id": "06_Theory_of_Computation/03_Context_Free_Grammars_and_Pushdown_Automata",
+        "title": "Context Free Grammars and Pushdown Automata",
+        "filename": "03_Context_Free_Grammars_and_Pushdown_Automata.md",
+        "url": "/notes/06_Theory_of_Computation/03_Context_Free_Grammars_and_Pushdown_Automata.md"
+      },
+      {
+        "id": "06_Theory_of_Computation/04_Pumping_Lemma_and_Closure_Properties",
+        "title": "Pumping Lemma and Closure Properties",
+        "filename": "04_Pumping_Lemma_and_Closure_Properties.md",
+        "url": "/notes/06_Theory_of_Computation/04_Pumping_Lemma_and_Closure_Properties.md"
+      },
+      {
+        "id": "06_Theory_of_Computation/05_Turing_Machines_and_Undecidability",
+        "title": "Turing Machines and Undecidability",
+        "filename": "05_Turing_Machines_and_Undecidability.md",
+        "url": "/notes/06_Theory_of_Computation/05_Turing_Machines_and_Undecidability.md"
+      }
+    ]
+  },
+  {
+    "id": "07_Compiler_Design",
+    "title": "Compiler Design",
+    "chapters": [
+      {
+        "id": "07_Compiler_Design/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/07_Compiler_Design/README.md"
+      },
+      {
+        "id": "07_Compiler_Design/01_Lexical_Analysis_and_Tokens",
+        "title": "Lexical Analysis and Tokens",
+        "filename": "01_Lexical_Analysis_and_Tokens.md",
+        "url": "/notes/07_Compiler_Design/01_Lexical_Analysis_and_Tokens.md"
+      },
+      {
+        "id": "07_Compiler_Design/02_Syntax_Analysis_LL_LR_Parsers",
+        "title": "Syntax Analysis LL LR Parsers",
+        "filename": "02_Syntax_Analysis_LL_LR_Parsers.md",
+        "url": "/notes/07_Compiler_Design/02_Syntax_Analysis_LL_LR_Parsers.md"
+      },
+      {
+        "id": "07_Compiler_Design/03_Syntax_Directed_Translation_SDT",
+        "title": "Syntax Directed Translation SDT",
+        "filename": "03_Syntax_Directed_Translation_SDT.md",
+        "url": "/notes/07_Compiler_Design/03_Syntax_Directed_Translation_SDT.md"
+      },
+      {
+        "id": "07_Compiler_Design/04_Intermediate_Code_Generation_and_Runtime_Environments",
+        "title": "Intermediate Code Generation and Runtime Environments",
+        "filename": "04_Intermediate_Code_Generation_and_Runtime_Environments.md",
+        "url": "/notes/07_Compiler_Design/04_Intermediate_Code_Generation_and_Runtime_Environments.md"
+      },
+      {
+        "id": "07_Compiler_Design/05_Code_Optimization_and_Data_Flow_Analysis",
+        "title": "Code Optimization and Data Flow Analysis",
+        "filename": "05_Code_Optimization_and_Data_Flow_Analysis.md",
+        "url": "/notes/07_Compiler_Design/05_Code_Optimization_and_Data_Flow_Analysis.md"
+      }
+    ]
+  },
+  {
+    "id": "08_Operating_Systems",
+    "title": "Operating Systems",
+    "chapters": [
+      {
+        "id": "08_Operating_Systems/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/08_Operating_Systems/README.md"
+      },
+      {
+        "id": "08_Operating_Systems/01_Processes_Threads_and_System_Calls",
+        "title": "Processes Threads and System Calls",
+        "filename": "01_Processes_Threads_and_System_Calls.md",
+        "url": "/notes/08_Operating_Systems/01_Processes_Threads_and_System_Calls.md"
+      },
+      {
+        "id": "08_Operating_Systems/02_CPU_Scheduling_Algorithms",
+        "title": "CPU Scheduling Algorithms",
+        "filename": "02_CPU_Scheduling_Algorithms.md",
+        "url": "/notes/08_Operating_Systems/02_CPU_Scheduling_Algorithms.md"
+      },
+      {
+        "id": "08_Operating_Systems/03_Process_Synchronization_and_Concurrency",
+        "title": "Process Synchronization and Concurrency",
+        "filename": "03_Process_Synchronization_and_Concurrency.md",
+        "url": "/notes/08_Operating_Systems/03_Process_Synchronization_and_Concurrency.md"
+      },
+      {
+        "id": "08_Operating_Systems/04_Deadlocks_Prevention_Avoidance_Detection",
+        "title": "Deadlocks Prevention Avoidance Detection",
+        "filename": "04_Deadlocks_Prevention_Avoidance_Detection.md",
+        "url": "/notes/08_Operating_Systems/04_Deadlocks_Prevention_Avoidance_Detection.md"
+      },
+      {
+        "id": "08_Operating_Systems/05_Memory_Management_Paging_Virtual_Memory",
+        "title": "Memory Management Paging Virtual Memory",
+        "filename": "05_Memory_Management_Paging_Virtual_Memory.md",
+        "url": "/notes/08_Operating_Systems/05_Memory_Management_Paging_Virtual_Memory.md"
+      },
+      {
+        "id": "08_Operating_Systems/06_File_Systems_and_Disk_Scheduling",
+        "title": "File Systems and Disk Scheduling",
+        "filename": "06_File_Systems_and_Disk_Scheduling.md",
+        "url": "/notes/08_Operating_Systems/06_File_Systems_and_Disk_Scheduling.md"
+      }
+    ]
+  },
+  {
+    "id": "09_Database_Management_Systems",
+    "title": "Database Management Systems",
+    "chapters": [
+      {
+        "id": "09_Database_Management_Systems/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/09_Database_Management_Systems/README.md"
+      },
+      {
+        "id": "09_Database_Management_Systems/01_ER_Model_and_Relational_Model",
+        "title": "ER Model and Relational Model",
+        "filename": "01_ER_Model_and_Relational_Model.md",
+        "url": "/notes/09_Database_Management_Systems/01_ER_Model_and_Relational_Model.md"
+      },
+      {
+        "id": "09_Database_Management_Systems/02_Relational_Algebra_and_Tuple_Calculus",
+        "title": "Relational Algebra and Tuple Calculus",
+        "filename": "02_Relational_Algebra_and_Tuple_Calculus.md",
+        "url": "/notes/09_Database_Management_Systems/02_Relational_Algebra_and_Tuple_Calculus.md"
+      },
+      {
+        "id": "09_Database_Management_Systems/03_SQL_DDL_DML_and_Advanced_Queries",
+        "title": "SQL DDL DML and Advanced Queries",
+        "filename": "03_SQL_DDL_DML_and_Advanced_Queries.md",
+        "url": "/notes/09_Database_Management_Systems/03_SQL_DDL_DML_and_Advanced_Queries.md"
+      },
+      {
+        "id": "09_Database_Management_Systems/04_Normalization_Functional_Dependencies_Normal_Forms",
+        "title": "Normalization Functional Dependencies Normal Forms",
+        "filename": "04_Normalization_Functional_Dependencies_Normal_Forms.md",
+        "url": "/notes/09_Database_Management_Systems/04_Normalization_Functional_Dependencies_Normal_Forms.md"
+      },
+      {
+        "id": "09_Database_Management_Systems/05_Transactions_and_Concurrency_Control",
+        "title": "Transactions and Concurrency Control",
+        "filename": "05_Transactions_and_Concurrency_Control.md",
+        "url": "/notes/09_Database_Management_Systems/05_Transactions_and_Concurrency_Control.md"
+      },
+      {
+        "id": "09_Database_Management_Systems/06_File_Organization_B_and_B_Plus_Trees",
+        "title": "File Organization B and B Plus Trees",
+        "filename": "06_File_Organization_B_and_B_Plus_Trees.md",
+        "url": "/notes/09_Database_Management_Systems/06_File_Organization_B_and_B_Plus_Trees.md"
+      }
+    ]
+  },
+  {
+    "id": "10_Computer_Networks",
+    "title": "Computer Networks",
+    "chapters": [
+      {
+        "id": "10_Computer_Networks/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/10_Computer_Networks/README.md"
+      },
+      {
+        "id": "10_Computer_Networks/01_Network_Models_OSI_TCP_IP_and_Switching",
+        "title": "Network Models OSI TCP IP and Switching",
+        "filename": "01_Network_Models_OSI_TCP_IP_and_Switching.md",
+        "url": "/notes/10_Computer_Networks/01_Network_Models_OSI_TCP_IP_and_Switching.md"
+      },
+      {
+        "id": "10_Computer_Networks/02_Data_Link_Layer_Framing_Error_and_Flow_Control_MAC",
+        "title": "Data Link Layer Framing Error and Flow Control MAC",
+        "filename": "02_Data_Link_Layer_Framing_Error_and_Flow_Control_MAC.md",
+        "url": "/notes/10_Computer_Networks/02_Data_Link_Layer_Framing_Error_and_Flow_Control_MAC.md"
+      },
+      {
+        "id": "10_Computer_Networks/03_Network_Layer_IPv4_IPv6_Subnetting_CIDR_Routing",
+        "title": "Network Layer IPv4 IPv6 Subnetting CIDR Routing",
+        "filename": "03_Network_Layer_IPv4_IPv6_Subnetting_CIDR_Routing.md",
+        "url": "/notes/10_Computer_Networks/03_Network_Layer_IPv4_IPv6_Subnetting_CIDR_Routing.md"
+      },
+      {
+        "id": "10_Computer_Networks/04_Transport_Layer_TCP_UDP_Flow_and_Congestion_Control",
+        "title": "Transport Layer TCP UDP Flow and Congestion Control",
+        "filename": "04_Transport_Layer_TCP_UDP_Flow_and_Congestion_Control.md",
+        "url": "/notes/10_Computer_Networks/04_Transport_Layer_TCP_UDP_Flow_and_Congestion_Control.md"
+      },
+      {
+        "id": "10_Computer_Networks/05_Application_Layer_Protocols_DNS_HTTP_SMTP_FTP",
+        "title": "Application Layer Protocols DNS HTTP SMTP FTP",
+        "filename": "05_Application_Layer_Protocols_DNS_HTTP_SMTP_FTP.md",
+        "url": "/notes/10_Computer_Networks/05_Application_Layer_Protocols_DNS_HTTP_SMTP_FTP.md"
+      }
+    ]
+  },
+  {
+    "id": "11_General_Aptitude",
+    "title": "General Aptitude",
+    "chapters": [
+      {
+        "id": "11_General_Aptitude/README",
+        "title": "Overview & Syllabus",
+        "filename": "README.md",
+        "url": "/notes/11_General_Aptitude/README.md"
+      },
+      {
+        "id": "11_General_Aptitude/01_Quantitative_Aptitude",
+        "title": "Quantitative Aptitude",
+        "filename": "01_Quantitative_Aptitude.md",
+        "url": "/notes/11_General_Aptitude/01_Quantitative_Aptitude.md"
+      },
+      {
+        "id": "11_General_Aptitude/02_Analytical_and_Logical_Reasoning",
+        "title": "Analytical and Logical Reasoning",
+        "filename": "02_Analytical_and_Logical_Reasoning.md",
+        "url": "/notes/11_General_Aptitude/02_Analytical_and_Logical_Reasoning.md"
+      },
+      {
+        "id": "11_General_Aptitude/03_Verbal_Ability",
+        "title": "Verbal Ability",
+        "filename": "03_Verbal_Ability.md",
+        "url": "/notes/11_General_Aptitude/03_Verbal_Ability.md"
+      },
+      {
+        "id": "11_General_Aptitude/04_Spatial_Aptitude",
+        "title": "Spatial Aptitude",
+        "filename": "04_Spatial_Aptitude.md",
+        "url": "/notes/11_General_Aptitude/04_Spatial_Aptitude.md"
+      }
+    ]
+  }
+]
