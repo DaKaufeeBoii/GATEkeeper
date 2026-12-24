@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Layers, FileCheck2, BarChart3, Zap } from 'lucide-react';
 import type { AppView, MockTestResult } from './types';
 import { NotesVault } from './components/NotesVault';
@@ -6,19 +6,40 @@ import { PracticeArea } from './components/PracticeArea';
 import { MockTestArea } from './components/MockTestArea';
 import { AnalyticsDashboard } from './components/AnalyticsDashboard';
 
+const VALID_VIEWS: AppView[] = ['notes', 'practice', 'mock', 'analytics'];
+
+function getViewFromUrl(): AppView {
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '') as AppView;
+  if (VALID_VIEWS.includes(path)) return path;
+  const hash = window.location.hash.replace(/^#\/?/, '') as AppView;
+  if (VALID_VIEWS.includes(hash)) return hash;
+  return 'notes';
+}
+
 export function App() {
-  const [view, setView] = useState<AppView>('notes');
+  const [view, setView] = useState<AppView>(() => getViewFromUrl());
   const [practiceSubject, setPracticeSubject] = useState<string | undefined>(undefined);
   const [latestResult, setLatestResult] = useState<MockTestResult | null>(null);
 
+  const navigate = (next: AppView) => {
+    setView(next);
+    window.history.pushState({}, '', `/${next}`);
+  };
+
+  useEffect(() => {
+    const onPopState = () => setView(getViewFromUrl());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handlePracticeSubject = (subj: string) => {
     setPracticeSubject(subj);
-    setView('practice');
+    navigate('practice');
   };
 
   const handleTestComplete = (result: MockTestResult) => {
     setLatestResult(result);
-    setView('analytics');
+    navigate('analytics');
   };
 
   const navItems: { id: AppView; label: string; icon: React.ReactNode }[] = [
@@ -49,7 +70,7 @@ export function App() {
           {navItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setView(item.id)}
+              onClick={() => navigate(item.id)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 view === item.id
                   ? 'bg-[#1D4ED8] text-white shadow-sm'

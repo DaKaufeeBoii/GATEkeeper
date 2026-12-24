@@ -63,12 +63,13 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
   const [loading, setLoading] = useState(true);
   const [subject, setSubject] = useState<string>(initialSubject || 'All');
   const [subtopic, setSubtopic] = useState<string>('All');
-  const [qType, setQType] = useState<string>('Gradable');
+  const [qType, setQType] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [page, setPage] = useState(1);
 
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [attempts, setAttempts] = useState(() => getPracticeAttempts());
   const [bookmarks, setBookmarks] = useState(() => getBookmarks());
 
@@ -311,16 +312,27 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
                 </button>
               </div>
 
-              {/* Exact cropped PDF question image(s) */}
-              <div className="rounded-lg border border-[#E4E2DC] bg-white overflow-hidden">
+              {/* Exact cropped PDF question image(s) with QR hidden until revealed */}
+              <div className="rounded-lg border border-[#E4E2DC] bg-white overflow-hidden relative">
                 {q.imageUrls.map((url, idx) => (
-                  <img
-                    key={url}
-                    src={url}
-                    alt={`${q.subject} ${q.qnum}${idx > 0 ? ' (continued)' : ''}`}
-                    loading="lazy"
-                    className="w-full h-auto block"
-                  />
+                  <div key={url} className="relative">
+                    <img
+                      src={url}
+                      alt={`${q.subject} ${q.qnum}${idx > 0 ? ' (continued)' : ''}`}
+                      loading="lazy"
+                      className="w-full h-auto block"
+                    />
+                    {idx === 0 && !revealed[q.id] && !isChecked && (
+                      <div
+                        className="absolute top-0 right-0 w-[10%] min-w-[68px] h-[72px] bg-[#FAF9F6] border-l border-b border-[#E4E2DC] flex items-center justify-center"
+                        title="Click 'Reveal Answer' to show QR code"
+                      >
+                        <span className="text-[9px] font-mono uppercase tracking-wider text-[#94A3B8] text-center leading-tight px-1">
+                          QR<br />Hidden
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
 
@@ -394,38 +406,49 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
                 </div>
               )}
 
-              {/* Footer: Check button & Feedback */}
-              {q.type !== 'DESCRIPTIVE' && (
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E4E2DC]">
+              {/* Footer: Check & Reveal Answer buttons + Feedback */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E4E2DC]">
+                <div className="flex items-center gap-2">
+                  {q.type !== 'DESCRIPTIVE' && (
+                    <button
+                      onClick={() => handleCheck(q)}
+                      disabled={!userAns}
+                      className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-40 text-white transition-colors cursor-pointer"
+                    >
+                      Check Answer
+                    </button>
+                  )}
                   <button
-                    onClick={() => handleCheck(q)}
-                    disabled={!userAns}
-                    className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-40 text-white transition-colors cursor-pointer"
+                    onClick={() => setRevealed((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                    className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#FAF9F6] border border-[#E4E2DC] hover:border-[#1D4ED8] text-[#334155] hover:text-[#1D4ED8] transition-colors cursor-pointer"
                   >
-                    Check Answer
+                    {revealed[q.id] ? 'Hide Answer & QR' : 'Reveal Answer'}
                   </button>
+                </div>
 
-                  {isChecked && (
-                    <div className="flex items-center gap-2 text-xs font-medium">
-                      {isCorrect === true && (
-                        <span className="flex items-center gap-1.5 text-[#047857] bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#A7F3D0]">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Correct! (Key: {q.answer})
-                        </span>
-                      )}
-                      {isCorrect === false && (
-                        <span className="flex items-center gap-1.5 text-[#B91C1C] bg-[#FEF2F2] px-2.5 py-1 rounded-full border border-[#FECACA]">
-                          <XCircle className="w-3.5 h-3.5" /> Incorrect (Key: {q.answer})
-                        </span>
-                      )}
-                      {isCorrect === null && (
-                        <span className="flex items-center gap-1.5 text-[#B45309] bg-[#FFFBEB] px-2.5 py-1 rounded-full border border-[#FDE68A]">
-                          <AlertTriangle className="w-3.5 h-3.5" /> Answer key unavailable in PDF
-                        </span>
-                      )}
-                    </div>
+                <div className="flex items-center gap-2 text-xs font-medium">
+                  {isChecked && isCorrect === true && (
+                    <span className="flex items-center gap-1.5 text-[#047857] bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#A7F3D0]">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Correct! (Key: {q.answer})
+                    </span>
+                  )}
+                  {isChecked && isCorrect === false && (
+                    <span className="flex items-center gap-1.5 text-[#B91C1C] bg-[#FEF2F2] px-2.5 py-1 rounded-full border border-[#FECACA]">
+                      <XCircle className="w-3.5 h-3.5" /> Incorrect (Key: {q.answer})
+                    </span>
+                  )}
+                  {isChecked && isCorrect === null && (
+                    <span className="flex items-center gap-1.5 text-[#B45309] bg-[#FFFBEB] px-2.5 py-1 rounded-full border border-[#FDE68A]">
+                      <AlertTriangle className="w-3.5 h-3.5" /> Answer key unavailable in PDF
+                    </span>
+                  )}
+                  {!isChecked && revealed[q.id] && (
+                    <span className="flex items-center gap-1.5 text-[#1D4ED8] bg-[#EEF2FF] px-2.5 py-1 rounded-full border border-[#C7D2FE]">
+                      Key: {q.answer || 'Scan QR above'}
+                    </span>
                   )}
                 </div>
-              )}
+              </div>
             </div>
           );
         })}

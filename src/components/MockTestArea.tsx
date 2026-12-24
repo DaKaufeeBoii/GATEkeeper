@@ -75,7 +75,7 @@ export function MockTestArea({ onTestComplete }: MockTestAreaProps) {
     setStatuses({ 0: 'not_answered' });
     setSecondsLeft(180 * 60);
     setIsTimed(timed);
-    setShowPdf(qs.length < 20);
+    setShowPdf(true);
   };
 
   const formatTime = (secs: number) => {
