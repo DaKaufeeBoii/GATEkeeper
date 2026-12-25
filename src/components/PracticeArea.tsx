@@ -7,6 +7,11 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  ArrowLeft,
+  BookOpen,
+  Search,
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
 import {
@@ -61,17 +66,42 @@ function checkIsCorrect(userAns: string, keyAns: string, type: PracticeQuestion[
 export function PracticeArea({ initialSubject }: PracticeAreaProps) {
   const [questions, setQuestions] = useState<PracticeQuestion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedVolume, setSelectedVolume] = useState<string | null>(() => {
+    if (initialSubject) return 'All';
+    return sessionStorage.getItem('gk_practice_vol');
+  });
   const [subject, setSubject] = useState<string>(initialSubject || 'All');
   const [subtopic, setSubtopic] = useState<string>('All');
   const [qType, setQType] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
-  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [page, setPage] = useState<number>(() => {
+    const saved = Number(sessionStorage.getItem('gk_practice_page') || '1');
+    return Number.isFinite(saved) && saved >= 1 ? saved : 1;
+  });
+  const [pageInput, setPageInput] = useState<string>(() => String(page));
 
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [attempts, setAttempts] = useState(() => getPracticeAttempts());
   const [bookmarks, setBookmarks] = useState(() => getBookmarks());
+
+  useEffect(() => {
+    setPageInput(String(page));
+    sessionStorage.setItem('gk_practice_page', String(page));
+  }, [page]);
+
+  useEffect(() => {
+    if (selectedVolume) sessionStorage.setItem('gk_practice_vol', selectedVolume);
+    else sessionStorage.removeItem('gk_practice_vol');
+  }, [selectedVolume]);
+
+  const goToPage = (target: number, maxP: number) => {
+    const clamped = Math.max(1, Math.min(maxP, Math.floor(target) || 1));
+    setPage(clamped);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     fetch('/data/practice_bank.json')
@@ -88,19 +118,25 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
     }
   }, [initialSubject]);
 
+  const volumeQuestions = useMemo(() => {
+    if (!selectedVolume || selectedVolume === 'All') return questions;
+    return questions.filter((q) => q.volume === selectedVolume);
+  }, [questions, selectedVolume]);
+
   const subjects = useMemo(() => {
-    const set = new Set(questions.map((q) => q.subject));
+    const set = new Set(volumeQuestions.map((q) => q.subject));
     return ['All', ...Array.from(set).sort()];
-  }, [questions]);
+  }, [volumeQuestions]);
 
   const subtopics = useMemo(() => {
-    const filtered = subject === 'All' ? questions : questions.filter((q) => q.subject === subject);
+    const filtered = subject === 'All' ? volumeQuestions : volumeQuestions.filter((q) => q.subject === subject);
     const set = new Set(filtered.map((q) => q.subtopic));
     return ['All', ...Array.from(set).sort()];
-  }, [questions, subject]);
+  }, [volumeQuestions, subject]);
 
   const filteredQuestions = useMemo(() => {
-    return questions.filter((q) => {
+    const needle = searchQuery.trim().toLowerCase();
+    return volumeQuestions.filter((q) => {
       if (
         subject !== 'All' &&
         q.subject !== subject &&
@@ -114,9 +150,13 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
       if (statusFilter === 'Unattempted' && attempts[q.id]) return false;
       if (statusFilter === 'Wrong' && (!attempts[q.id] || attempts[q.id].isCorrect)) return false;
       if (statusFilter === 'Bookmarked' && !bookmarks.includes(q.id)) return false;
+      if (needle) {
+        const hay = `${q.qnum} ${q.subject} ${q.subtopic} ${q.source || ''}`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
       return true;
     });
-  }, [questions, subject, subtopic, qType, statusFilter, attempts, bookmarks]);
+  }, [volumeQuestions, subject, subtopic, qType, statusFilter, searchQuery, attempts, bookmarks]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / PAGE_SIZE));
   const pagedQuestions = filteredQuestions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -174,22 +214,135 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
     );
   }
 
+  if (!selectedVolume) {
+    const v1Count = questions.filter((q) => q.volume === 'Volume 1').length;
+    const v2Count = questions.filter((q) => q.volume === 'Volume 2').length;
+    const volCards = [
+      {
+        id: 'Volume 1',
+        title: 'Volume 1 — Math & General Aptitude',
+        desc: 'Discrete Mathematics, Combinatory, Graph Theory, Mathematical Logic, Set Theory, Calculus, Linear Algebra, Probability & GA.',
+        count: v1Count,
+        badge: 'VOL 01',
+      },
+      {
+        id: 'Volume 2',
+        title: 'Volume 2 — Core CS Subjects',
+        desc: 'Algorithms, CO & Architecture, Compiler Design, Computer Networks, DBMS, Digital Logic, OS, Programming & DS, TOC.',
+        count: v2Count,
+        badge: 'VOL 02',
+      },
+    ];
+
+    return (
+      <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
+        <div>
+          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D4ED8]">
+            GATE Overflow Practice Bank • {questions.length} Questions
+          </div>
+          <h2 className="font-serif-editorial text-3xl text-[#0F172A] mt-1">
+            Choose a Volume to Practice
+          </h2>
+          <p className="text-sm text-[#475569] mt-1">
+            Volumes 1 and 2 are separated so you can drill Math/GA or Core CS without wading through hundreds of pages.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {volCards.map((v) => {
+            const done = questions.filter((q) => q.volume === v.id && attempts[q.id]).length;
+            const pct = v.count ? Math.round((done / v.count) * 100) : 0;
+            return (
+              <button
+                key={v.id}
+                onClick={() => {
+                  setSelectedVolume(v.id);
+                  setSubject('All');
+                  setSubtopic('All');
+                  setPage(1);
+                }}
+                className="text-left bg-[#FAF9F6] border border-[#E4E2DC] hover:border-[#1D4ED8] rounded-2xl p-6 space-y-4 transition-all cursor-pointer"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] border border-[#C7D2FE]">
+                    {v.badge}
+                  </span>
+                  <span className="text-xs font-mono text-[#64748B]">{v.count} Qs</span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-semibold text-[#0F172A] flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-[#1D4ED8]" />
+                    {v.title}
+                  </h3>
+                  <p className="text-xs text-[#475569] leading-relaxed">{v.desc}</p>
+                </div>
+                <div className="space-y-1.5 pt-2">
+                  <div className="flex justify-between text-[11px] font-mono text-[#64748B]">
+                    <span>Attempted: {done}/{v.count}</span>
+                    <span>{pct}%</span>
+                  </div>
+                  <div className="h-1.5 bg-[#E4E2DC] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#1D4ED8]" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          onClick={() => {
+            setSelectedVolume('All');
+            setSubject('All');
+            setSubtopic('All');
+            setPage(1);
+          }}
+          className="px-4 py-2 rounded-full bg-white border border-[#E4E2DC] hover:border-[#1D4ED8] text-xs font-medium text-[#334155] cursor-pointer"
+        >
+          Browse All {questions.length} Questions Together →
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-6 py-6 space-y-6">
       {/* Header & Filters */}
       <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => {
+                setSelectedVolume(null);
+                setSubject('All');
+                setSubtopic('All');
+                setSearchQuery('');
+              }}
+              className="px-2.5 py-1 rounded-full bg-white border border-[#E4E2DC] hover:border-[#1D4ED8] text-xs text-[#475569] hover:text-[#1D4ED8] flex items-center gap-1 cursor-pointer"
+              title="Back to Volume Picker"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Volumes
+            </button>
             <Filter className="w-4 h-4 text-[#1D4ED8]" />
             <h2 className="font-serif-editorial text-2xl text-[#0F172A]">
-              Topic-wise Practice Bank
+              {selectedVolume === 'All' ? 'All Volumes' : selectedVolume}
             </h2>
             <span className="text-xs font-mono bg-[#EEF2FF] text-[#1D4ED8] border border-[#C7D2FE] px-2.5 py-0.5 rounded-full">
               {filteredQuestions.length} questions
             </span>
           </div>
-          <div className="text-[11px] font-mono uppercase tracking-wider text-[#64748B]">
-            Exact PDF Crops • Full Math & Diagrams Preserved
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Jump by # (e.g. 1.3.3) or topic..."
+              className="bg-white border border-[#E4E2DC] rounded-full pl-8 pr-3 py-1.5 text-xs text-[#0F172A] w-56 focus:outline-none focus:border-[#1D4ED8]"
+            />
           </div>
         </div>
 
@@ -454,25 +607,68 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
         })}
       </div>
 
-      {/* Pagination */}
-      <div className="flex items-center justify-between pt-2">
-        <button
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
-          className="px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DC] text-xs font-medium text-[#475569] disabled:opacity-40 flex items-center gap-1 hover:border-[#C9C6BC] cursor-pointer"
+      {/* Smart Jump-to-Page Pagination */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => goToPage(1, totalPages)}
+            disabled={page === 1}
+            className="p-2 rounded-full bg-white border border-[#E4E2DC] text-[#475569] disabled:opacity-40 hover:border-[#1D4ED8] cursor-pointer"
+            title="First page"
+          >
+            <ChevronsLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => goToPage(page - 1, totalPages)}
+            disabled={page === 1}
+            className="px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DC] text-xs font-medium text-[#475569] disabled:opacity-40 flex items-center gap-1 hover:border-[#1D4ED8] cursor-pointer"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" /> Prev
+          </button>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            goToPage(Number(pageInput), totalPages);
+          }}
+          className="flex items-center gap-2 text-xs text-[#64748B] font-mono"
         >
-          <ChevronLeft className="w-3.5 h-3.5" /> Prev
-        </button>
-        <span className="text-xs text-[#64748B] font-mono">
-          Page {page} of {totalPages}
-        </span>
-        <button
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
-          className="px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DC] text-xs font-medium text-[#475569] disabled:opacity-40 flex items-center gap-1 hover:border-[#C9C6BC] cursor-pointer"
-        >
-          Next <ChevronRight className="w-3.5 h-3.5" />
-        </button>
+          <span>Page</span>
+          <input
+            type="number"
+            min={1}
+            max={totalPages}
+            value={pageInput}
+            onChange={(e) => setPageInput(e.target.value)}
+            className="w-16 text-center bg-white border border-[#E4E2DC] rounded-lg px-2 py-1 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#1D4ED8]"
+          />
+          <span>of {totalPages}</span>
+          <button
+            type="submit"
+            className="px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] border border-[#C7D2FE] hover:bg-[#1D4ED8] hover:text-white text-[11px] font-medium cursor-pointer"
+          >
+            Go
+          </button>
+        </form>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => goToPage(page + 1, totalPages)}
+            disabled={page === totalPages}
+            className="px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DC] text-xs font-medium text-[#475569] disabled:opacity-40 flex items-center gap-1 hover:border-[#1D4ED8] cursor-pointer"
+          >
+            Next <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => goToPage(totalPages, totalPages)}
+            disabled={page === totalPages}
+            className="p-2 rounded-full bg-white border border-[#E4E2DC] text-[#475569] disabled:opacity-40 hover:border-[#1D4ED8] cursor-pointer"
+            title="Last page"
+          >
+            <ChevronsRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );
