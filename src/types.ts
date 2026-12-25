@@ -24,6 +24,8 @@ export interface PracticeQuestion {
   answer: string | null;
   imageUrls: string[];
   page: number;
+  qrUrl?: string;
+  qrImageUrl?: string;
 }
 
 export interface PyqPaperMeta {
@@ -113,6 +115,7 @@ export interface MistakeEntry {
   correctAnswer: string;
   reason: string;
   timestamp: string;
+  qrUrl?: string;
 }
 
 export type AppView = 'landing' | 'notes' | 'practice' | 'mock' | 'downloads' | 'analytics';

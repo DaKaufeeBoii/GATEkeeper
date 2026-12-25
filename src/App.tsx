@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Layers, FileCheck2, BarChart3, Download, Zap } from 'lucide-react';
+import { BookOpen, Layers, FileCheck2, BarChart3, Download } from 'lucide-react';
 import type { AppView, MockTestResult } from './types';
 import { LandingPage } from './components/LandingPage';
 import { NotesVault } from './components/NotesVault';
@@ -59,17 +59,19 @@ export function App() {
   ];
 
   return (
-    <div className="h-screen flex flex-col max-w-[1380px] mx-auto px-4 py-3.5 gap-3">
+    <div className="h-dvh flex flex-col max-w-[1380px] mx-auto px-2 py-2 sm:px-4 sm:py-3.5 gap-2 sm:gap-3">
       {/* Deskline-style Full-Width Pill Topbar */}
-      <header className="rounded-full border border-[#E4E2DC] bg-white/95 backdrop-blur-md px-4 py-2 flex items-center justify-between shadow-[0_4px_20px_rgba(15,23,42,0.04)] shrink-0">
+      <header className="rounded-2xl sm:rounded-full border border-[#E4E2DC] bg-white/95 backdrop-blur-md px-3 py-2 sm:px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 shadow-[0_4px_20px_rgba(15,23,42,0.04)] shrink-0">
         <button
           onClick={() => navigate('landing')}
-          className="flex items-center gap-3 cursor-pointer"
+          className="flex items-center gap-2.5 cursor-pointer shrink-0"
           title="Back to overview"
         >
-          <div className="w-8 h-8 rounded-full bg-[#0F172A] flex items-center justify-center text-white">
-            <Zap className="w-4 h-4" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="GATEkeeper logo"
+            className="w-8 h-8 rounded-full object-cover border border-[#E4E2DC]"
+          />
           <div className="flex items-center gap-2.5">
             <span className="font-bold text-sm tracking-tight text-[#0F172A]">GATEkeeper</span>
             <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
@@ -79,16 +81,17 @@ export function App() {
           </div>
         </button>
 
-        <nav className="flex items-center gap-1 bg-[#F4F2ED] p-1 rounded-full border border-[#E4E2DC]">
+        <nav className="flex items-center gap-1 bg-[#F4F2ED] p-1 rounded-full border border-[#E4E2DC] overflow-x-auto max-w-full">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => navigate(item.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
                 view === item.id
                   ? 'bg-[#1D4ED8] text-white shadow-sm'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
+              title={item.label}
             >
               {item.icon}
               <span className="hidden sm:inline">{item.label}</span>

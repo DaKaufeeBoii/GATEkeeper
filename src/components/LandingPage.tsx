@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Layers, FileCheck2, BarChart3, Download, Zap } from 'lucide-react';
+import { ArrowRight, BookOpen, Layers, FileCheck2, BarChart3, Download } from 'lucide-react';
 import type { AppView } from '../types';
 
 interface LandingPageProps {
@@ -10,13 +10,15 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
     <div className="min-h-screen flex flex-col">
       {/* Sticky Editorial Topbar */}
       <header className="sticky top-0 z-30 h-[58px] border-b border-[#E4E2DC] bg-[#FAF9F6]/88 backdrop-blur-md">
-        <div className="max-w-[1320px] mx-auto h-full px-6 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#0F172A] flex items-center justify-center text-white">
-              <Zap className="w-3.5 h-3.5" />
-            </div>
+        <div className="max-w-[1320px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <img
+              src="/logo.png"
+              alt="GATEkeeper logo"
+              className="w-7 h-7 rounded-lg object-cover border border-[#E4E2DC]"
+            />
             <span className="font-bold text-sm tracking-tight text-[#0F172A]">GATEkeeper</span>
-            <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#EEF2FF] text-[#1D4ED8] border border-[#C7D2FE]">
+            <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#EEF2FF] text-[#1D4ED8] border border-[#C7D2FE]">
               CS PREP
             </span>
           </div>
@@ -31,7 +33,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               Study Guide
             </button>
             <a
-              href="https://github.com/DaKaufeeBoii/gate-cs-prep"
+              href="https://github.com/DaKaufeeBoii/GATEkeeper"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[#0F172A]"
@@ -50,11 +52,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1320px] w-full mx-auto px-6 py-10 space-y-16">
+      <main className="flex-1 max-w-[1320px] w-full mx-auto px-4 py-6 sm:px-6 sm:py-10 space-y-12 sm:space-y-16">
         {/* Asymmetric Split Hero */}
         <section className="grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] rounded-2xl border border-[#C9C6BC] overflow-hidden shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
           {/* Left Warm Paper Panel */}
-          <div className="bg-[#F4F2ED] p-8 md:p-12 flex flex-col justify-between gap-8">
+          <div className="bg-[#F4F2ED] p-6 sm:p-8 md:p-12 flex flex-col justify-between gap-8">
             <div className="space-y-6">
               <div className="inline-flex items-center divide-x divide-[#C9C6BC] border border-[#C9C6BC] rounded-full bg-white text-[10px] font-mono uppercase tracking-wider">
                 <span className="px-3 py-1 text-[#0F172A] font-semibold">GATEKEEPER // 01</span>
@@ -69,7 +71,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               </h1>
 
               <p className="text-sm md:text-base text-[#475569] max-w-lg leading-relaxed">
-                Structured study notes, 4,298 image-preserved practice questions from Volume 1 &amp; 2, and 23 full-length PYQ mock tests (2014–2026) with weak-area diagnostics.
+                Structured study notes, 4,303 image-preserved practice questions from Volume 1 &amp; 2 with scannable QR solutions, and 23 full-length PYQ mock tests (2014–2026) with weak-area diagnostics.
               </p>
             </div>
 
@@ -285,7 +287,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   GitHub Profile ↗
                 </a>
                 <a
-                  href="https://github.com/DaKaufeeBoii/gate-cs-prep"
+                  href="https://github.com/DaKaufeeBoii/GATEkeeper"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2 rounded-full bg-[#FAF9F6] border border-[#E4E2DC] hover:border-[#1D4ED8] text-[#0F172A] text-xs font-medium"

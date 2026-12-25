@@ -12,6 +12,10 @@ import {
   ArrowLeft,
   BookOpen,
   Search,
+  ExternalLink,
+  Shuffle,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
 import {
@@ -21,6 +25,7 @@ import {
   savePracticeAttempt,
   toggleBookmark,
 } from '../utils/storage';
+import { checkIsCorrect } from '../utils/grading';
 
 interface PracticeAreaProps {
   initialSubject?: string;
@@ -28,40 +33,6 @@ interface PracticeAreaProps {
 
 const PAGE_SIZE = 15;
 const CHOICES = ['A', 'B', 'C', 'D'] as const;
-
-function normalizeAnswer(raw: string, type: PracticeQuestion['type']): string {
-  const cleaned = raw.trim().toUpperCase().replace(/\s+/g, '');
-  if (type === 'MSQ') {
-    return cleaned
-      .split(/[;,]/)
-      .filter(Boolean)
-      .sort()
-      .join(';');
-  }
-  return cleaned;
-}
-
-function checkIsCorrect(userAns: string, keyAns: string, type: PracticeQuestion['type']): boolean {
-  if (type === 'MSQ') {
-    return normalizeAnswer(userAns, 'MSQ') === normalizeAnswer(keyAns, 'MSQ');
-  }
-  if (type === 'NAT') {
-    // Support ranges like "1.5 to 1.6" or "2:3" or exact numeric match
-    const uNum = parseFloat(userAns);
-    const kTrim = keyAns.trim();
-    const rangeMatch = kTrim.match(/^(-?\d+(?:\.\d+)?)\s*(?:to|:|-)\s*(-?\d+(?:\.\d+)?)$/i);
-    if (rangeMatch && !Number.isNaN(uNum)) {
-      const lo = parseFloat(rangeMatch[1]);
-      const hi = parseFloat(rangeMatch[2]);
-      return uNum >= Math.min(lo, hi) && uNum <= Math.max(lo, hi);
-    }
-    const kNum = parseFloat(kTrim);
-    if (!Number.isNaN(uNum) && !Number.isNaN(kNum)) {
-      return Math.abs(uNum - kNum) < 0.011;
-    }
-  }
-  return userAns.trim().toUpperCase() === keyAns.trim().toUpperCase();
-}
 
 export function PracticeArea({ initialSubject }: PracticeAreaProps) {
   const [questions, setQuestions] = useState<PracticeQuestion[]>([]);
@@ -86,6 +57,8 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [attempts, setAttempts] = useState(() => getPracticeAttempts());
   const [bookmarks, setBookmarks] = useState(() => getBookmarks());
+  const [shuffleSeed, setShuffleSeed] = useState<number>(0);
+  const [zoomImg, setZoomImg] = useState<{ url: string; alt: string } | null>(null);
 
   useEffect(() => {
     setPageInput(String(page));
@@ -148,6 +121,7 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
       if (qType === 'Gradable' && q.type === 'DESCRIPTIVE') return false;
       if (qType !== 'All' && qType !== 'Gradable' && q.type !== qType) return false;
       if (statusFilter === 'Unattempted' && attempts[q.id]) return false;
+      if (statusFilter === 'Correct' && (!attempts[q.id] || !attempts[q.id].isCorrect)) return false;
       if (statusFilter === 'Wrong' && (!attempts[q.id] || attempts[q.id].isCorrect)) return false;
       if (statusFilter === 'Bookmarked' && !bookmarks.includes(q.id)) return false;
       if (needle) {
@@ -158,8 +132,23 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
     });
   }, [volumeQuestions, subject, subtopic, qType, statusFilter, searchQuery, attempts, bookmarks]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / PAGE_SIZE));
-  const pagedQuestions = filteredQuestions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const displayedQuestions = useMemo(() => {
+    if (shuffleSeed === 0) return filteredQuestions;
+    const copy = [...filteredQuestions];
+    let s = shuffleSeed;
+    for (let i = copy.length - 1; i > 0; i--) {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      const j = s % (i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }, [filteredQuestions, shuffleSeed]);
+
+  const totalPages = Math.max(1, Math.ceil(displayedQuestions.length / PAGE_SIZE));
+  const pagedQuestions = displayedQuestions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const filteredAttemptedCount = filteredQuestions.filter((q) => Boolean(attempts[q.id])).length;
+  const filteredCorrectCount = filteredQuestions.filter((q) => attempts[q.id]?.isCorrect).length;
 
   const toggleMsqChoice = (qId: string, letter: string) => {
     setSelectedAnswers((prev) => {
@@ -201,8 +190,34 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
           correctAnswer: q.answer.toUpperCase(),
           reason: 'Practice mistake',
           timestamp: new Date().toISOString(),
+          qrUrl: q.qrUrl,
         });
       }
+    }
+  };
+
+  const handleSelfMark = (q: PracticeQuestion, isCorrect: boolean) => {
+    const nextAttempts = savePracticeAttempt({
+      questionId: q.id,
+      subject: q.subject,
+      subtopic: q.subtopic,
+      isCorrect,
+      timestamp: new Date().toISOString(),
+    });
+    setAttempts(nextAttempts);
+    if (!isCorrect) {
+      addMistakeEntry({
+        id: `mistake_${q.id}`,
+        questionId: q.id,
+        subject: q.subject,
+        subtopic: q.subtopic,
+        stem: q.source || `${q.volume} — Question ${q.qnum}`,
+        userAnswer: 'Self-marked for review',
+        correctAnswer: q.answer || 'See solution link',
+        reason: 'Self-marked for review',
+        timestamp: new Date().toISOString(),
+        qrUrl: q.qrUrl,
+      });
     }
   };
 
@@ -306,9 +321,9 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-6 space-y-6">
+    <div className="max-w-5xl mx-auto px-3 py-4 sm:px-6 sm:py-6 space-y-5 sm:space-y-6">
       {/* Header & Filters */}
-      <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-2xl p-5 space-y-4">
+      <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
@@ -331,18 +346,35 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
               {filteredQuestions.length} questions
             </span>
           </div>
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <button
+              onClick={() => {
+                setShuffleSeed((s) => (s === 0 ? Date.now() % 100000 : 0));
                 setPage(1);
               }}
-              placeholder="Jump by # (e.g. 1.3.3) or topic..."
-              className="bg-white border border-[#E4E2DC] rounded-full pl-8 pr-3 py-1.5 text-xs text-[#0F172A] w-56 focus:outline-none focus:border-[#1D4ED8]"
-            />
+              className={`px-3 py-1.5 rounded-full border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+                shuffleSeed !== 0
+                  ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
+                  : 'bg-white border-[#E4E2DC] text-[#475569] hover:border-[#1D4ED8]'
+              }`}
+              title="Toggle randomized question order"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              {shuffleSeed !== 0 ? 'Shuffled' : 'Shuffle'}
+            </button>
+            <div className="relative flex-1 sm:flex-initial">
+              <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Jump by # (e.g. 1.3.3) or topic..."
+                className="bg-white border border-[#E4E2DC] rounded-full pl-8 pr-3 py-1.5 text-xs text-[#0F172A] w-full sm:w-56 focus:outline-none focus:border-[#1D4ED8]"
+              />
+            </div>
           </div>
         </div>
 
@@ -404,9 +436,23 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
           >
             <option value="All">Status: All</option>
             <option value="Unattempted">Unattempted</option>
+            <option value="Correct">Correct Only</option>
             <option value="Wrong">Wrong Only</option>
             <option value="Bookmarked">Bookmarked</option>
           </select>
+        </div>
+
+        {/* Filtered Progress Strip */}
+        <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#64748B] pt-1 border-t border-[#E4E2DC]">
+          <span>
+            Attempted: <strong className="text-[#0F172A]">{filteredAttemptedCount}</strong> / {filteredQuestions.length}
+          </span>
+          <span>
+            Correct: <strong className="text-[#047857]">{filteredCorrectCount}</strong>
+          </span>
+          <span>
+            Remaining: <strong className="text-[#B45309]">{filteredQuestions.length - filteredAttemptedCount}</strong>
+          </span>
         </div>
       </div>
 
@@ -466,15 +512,26 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
               </div>
 
               {/* Exact cropped PDF question image(s) with QR hidden until revealed */}
-              <div className="rounded-lg border border-[#E4E2DC] bg-white overflow-hidden relative">
+              <div className="rounded-lg border border-[#E4E2DC] bg-white overflow-hidden relative group">
                 {q.imageUrls.map((url, idx) => (
                   <div key={url} className="relative">
                     <img
                       src={url}
                       alt={`${q.subject} ${q.qnum}${idx > 0 ? ' (continued)' : ''}`}
                       loading="lazy"
-                      className="w-full h-auto block"
+                      onClick={() => setZoomImg({ url, alt: `${q.subject} ${q.qnum}` })}
+                      className="w-full h-auto block cursor-zoom-in"
+                      title="Click to zoom diagram/question"
                     />
+                    {idx === 0 && (
+                      <button
+                        onClick={() => setZoomImg({ url, alt: `${q.subject} ${q.qnum}` })}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2 right-2 p-1.5 rounded-lg bg-slate-900/70 text-white cursor-pointer"
+                        title="Zoom image"
+                      >
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     {idx === 0 && !revealed[q.id] && !isChecked && (
                       <div
                         className="absolute top-0 right-0 w-[10%] min-w-[68px] h-[72px] bg-[#FAF9F6] border-l border-b border-[#E4E2DC] flex items-center justify-center"
@@ -561,7 +618,7 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
 
               {/* Footer: Check & Reveal Answer buttons + Feedback */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E4E2DC]">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {q.type !== 'DESCRIPTIVE' && (
                     <button
                       onClick={() => handleCheck(q)}
@@ -577,6 +634,30 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
                   >
                     {revealed[q.id] ? 'Hide Answer & QR' : 'Reveal Answer'}
                   </button>
+                  {(q.type === 'DESCRIPTIVE' || !q.answer) && (
+                    <>
+                      <button
+                        onClick={() => handleSelfMark(q, true)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          attempts[q.id]?.isCorrect === true
+                            ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
+                            : 'bg-white border-[#E4E2DC] text-[#475569] hover:border-[#047857] hover:text-[#047857]'
+                        }`}
+                      >
+                        Got it
+                      </button>
+                      <button
+                        onClick={() => handleSelfMark(q, false)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          attempts[q.id]?.isCorrect === false
+                            ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                            : 'bg-white border-[#E4E2DC] text-[#475569] hover:border-[#B91C1C] hover:text-[#B91C1C]'
+                        }`}
+                      >
+                        Need Review
+                      </button>
+                    </>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 text-xs font-medium">
@@ -597,11 +678,47 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
                   )}
                   {!isChecked && revealed[q.id] && (
                     <span className="flex items-center gap-1.5 text-[#1D4ED8] bg-[#EEF2FF] px-2.5 py-1 rounded-full border border-[#C7D2FE]">
-                      Key: {q.answer || 'Scan QR above'}
+                      Key: {q.answer || 'See solution link'}
                     </span>
+                  )}
+                  {(isChecked || revealed[q.id]) && q.qrUrl && (
+                    <a
+                      href={q.qrUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1 text-[#0F172A] bg-[#FAF9F6] hover:bg-[#EEF2FF] hover:text-[#1D4ED8] hover:border-[#C7D2FE] px-2.5 py-1 rounded-full border border-[#E4E2DC] transition-colors"
+                      title={`Open on GATE Overflow: ${q.qrUrl}`}
+                    >
+                      <span>Solution</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   )}
                 </div>
               </div>
+
+              {/* Standalone lossless QR code revealed with answer */}
+              {(isChecked || revealed[q.id]) && q.qrImageUrl && (
+                <div className="flex items-center gap-3 pt-2.5 border-t border-dashed border-[#E4E2DC]">
+                  <img
+                    src={q.qrImageUrl}
+                    alt={`QR code for ${q.qnum}`}
+                    className="w-16 h-16 rounded border border-[#E4E2DC] bg-white p-0.5 [image-rendering:pixelated]"
+                  />
+                  <div className="text-[11px] text-[#64748B] space-y-0.5">
+                    <div className="font-semibold text-[#334155]">Scan or open official solution</div>
+                    {q.qrUrl && (
+                      <a
+                        href={q.qrUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-[#1D4ED8] hover:underline break-all"
+                      >
+                        {q.qrUrl}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}
@@ -670,6 +787,28 @@ export function PracticeArea({ initialSubject }: PracticeAreaProps) {
           </button>
         </div>
       </div>
+
+      {/* Image Zoom Lightbox */}
+      {zoomImg && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setZoomImg(null)}
+        >
+          <div
+            className="relative max-w-5xl w-full max-h-[90vh] bg-white rounded-2xl p-3 overflow-auto shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setZoomImg(null)}
+              className="sticky top-0 float-right p-2 rounded-full bg-slate-900 text-white hover:bg-slate-700 cursor-pointer"
+              title="Close zoom"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <img src={zoomImg.url} alt={zoomImg.alt} className="w-full h-auto block" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

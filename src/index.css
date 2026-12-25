@@ -24,6 +24,11 @@
     color: #0F172A;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  button, a {
+    touch-action: manipulation;
   }
 
   .font-serif-editorial {
@@ -132,6 +137,22 @@
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .markdown-body {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+  .markdown-body h1 {
+    font-size: 1.75rem;
+  }
+  .markdown-body h2 {
+    font-size: 1.2rem;
+  }
 }
 
 .markdown-body th {

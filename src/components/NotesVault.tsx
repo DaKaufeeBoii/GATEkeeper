@@ -3,27 +3,41 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { BookOpen, CheckCircle2, Circle, Search, ArrowRight } from 'lucide-react';
+import { BookOpen, CheckCircle2, Circle, Search, ArrowRight, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
 import notesManifest from '../data/notes_manifest.json';
 import type { NoteSubject } from '../types';
-import { getCompletedChapters, toggleChapterComplete } from '../utils/storage';
+import { getCompletedChapters, getLastNoteChapter, saveLastNoteChapter, toggleChapterComplete } from '../utils/storage';
 
 interface NotesVaultProps {
   onPracticeSubject: (subjectTitle: string) => void;
 }
 
 const subjects = notesManifest as NoteSubject[];
+const flatChapters = subjects.flatMap((subject) =>
+  subject.chapters.map((chapter) => ({ subject, chapter }))
+);
 
 export function NotesVault({ onPracticeSubject }: NotesVaultProps) {
-  const [selectedSubject, setSelectedSubject] = useState<NoteSubject>(subjects[0]);
-  const [selectedChapter, setSelectedChapter] = useState(subjects[0]?.chapters[0]);
+  const initialEntry = (() => {
+    const savedId = getLastNoteChapter();
+    if (savedId) {
+      const found = flatChapters.find((item) => item.chapter.id === savedId);
+      if (found) return found;
+    }
+    return flatChapters[0];
+  })();
+
+  const [selectedSubject, setSelectedSubject] = useState<NoteSubject>(initialEntry?.subject ?? subjects[0]);
+  const [selectedChapter, setSelectedChapter] = useState(initialEntry?.chapter ?? subjects[0]?.chapters[0]);
   const [markdown, setMarkdown] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [search, setSearch] = useState<string>('');
   const [completed, setCompleted] = useState<string[]>(() => getCompletedChapters());
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (!selectedChapter) return;
+    saveLastNoteChapter(selectedChapter.id);
     setLoading(true);
     fetch(selectedChapter.url)
       .then((res) => res.text())
@@ -31,6 +45,10 @@ export function NotesVault({ onPracticeSubject }: NotesVaultProps) {
       .catch(() => setMarkdown('# Error\nCould not load note content.'))
       .finally(() => setLoading(false));
   }, [selectedChapter]);
+
+  const currentFlatIdx = flatChapters.findIndex((item) => item.chapter.id === selectedChapter?.id);
+  const prevEntry = currentFlatIdx > 0 ? flatChapters[currentFlatIdx - 1] : null;
+  const nextEntry = currentFlatIdx >= 0 && currentFlatIdx < flatChapters.length - 1 ? flatChapters[currentFlatIdx + 1] : null;
 
   const totalChapters = subjects.reduce((acc, s) => acc + s.chapters.length, 0);
   const completedCount = completed.length;
@@ -52,17 +70,38 @@ export function NotesVault({ onPracticeSubject }: NotesVaultProps) {
   };
 
   return (
-    <div className="flex flex-1 overflow-hidden">
-      {/* Left Sidebar Rail */}
-      <aside className="w-72 shrink-0 border-r border-[#E4E2DC] bg-[#FAF9F6] flex flex-col">
+    <div className="flex flex-1 overflow-hidden relative">
+      {/* Mobile Sidebar Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/40 z-30 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Left Sidebar Rail (slide-over drawer on mobile) */}
+      <aside
+        className={`fixed md:static inset-y-0 left-0 z-40 w-[82vw] max-w-72 md:w-72 shrink-0 border-r border-[#E4E2DC] bg-[#FAF9F6] flex flex-col transform transition-transform duration-200 ${
+          mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
         <div className="p-4 border-b border-[#E4E2DC] space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#64748B]">
               Syllabus Progress
             </span>
-            <span className="text-xs font-mono font-semibold text-[#1D4ED8]">
-              {completedCount}/{totalChapters} ({progressPct}%)
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono font-semibold text-[#1D4ED8]">
+                {completedCount}/{totalChapters} ({progressPct}%)
+              </span>
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                className="md:hidden p-1 rounded text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                aria-label="Close chapters drawer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
           <div className="h-1.5 w-full bg-[#E4E2DC] rounded-full overflow-hidden">
             <div
@@ -114,6 +153,7 @@ export function NotesVault({ onPracticeSubject }: NotesVaultProps) {
                       onClick={() => {
                         setSelectedSubject(subj);
                         setSelectedChapter(chap);
+                        setMobileMenuOpen(false);
                       }}
                     >
                       <button
@@ -143,16 +183,25 @@ export function NotesVault({ onPracticeSubject }: NotesVaultProps) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto bg-white">
+      <main className="flex-1 overflow-y-auto bg-white min-w-0">
         {selectedChapter ? (
-          <div className="max-w-3xl mx-auto px-8 py-8">
+          <div className="max-w-3xl mx-auto px-4 py-5 sm:px-8 sm:py-8">
+            <div className="md:hidden mb-4">
+              <button
+                onClick={() => setMobileMenuOpen(true)}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF9F6] border border-[#E4E2DC] text-xs font-medium text-[#0F172A] cursor-pointer"
+              >
+                <Menu className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <span>Chapters ({completedCount}/{totalChapters})</span>
+              </button>
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-[#E4E2DC]">
               <div>
                 <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D4ED8] flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" />
                   {selectedSubject?.title}
                 </div>
-                <h1 className="font-serif-editorial text-3xl text-[#0F172A] mt-1">
+                <h1 className="font-serif-editorial text-2xl sm:text-3xl text-[#0F172A] mt-1">
                   {selectedChapter.title}
                 </h1>
               </div>
@@ -183,11 +232,42 @@ export function NotesVault({ onPracticeSubject }: NotesVaultProps) {
             {loading ? (
               <div className="text-[#64748B] py-12 text-center text-sm">Loading notes...</div>
             ) : (
-              <article className="markdown-body">
-                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
-                  {markdown}
-                </ReactMarkdown>
-              </article>
+              <>
+                <article className="markdown-body">
+                  <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+                    {markdown}
+                  </ReactMarkdown>
+                </article>
+
+                <div className="flex items-center justify-between gap-4 pt-8 mt-10 border-t border-[#E4E2DC]">
+                  {prevEntry ? (
+                    <button
+                      onClick={() => {
+                        setSelectedSubject(prevEntry.subject);
+                        setSelectedChapter(prevEntry.chapter);
+                      }}
+                      className="px-4 py-2 rounded-full bg-[#FAF9F6] border border-[#E4E2DC] hover:border-[#1D4ED8] text-xs font-medium text-[#334155] flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span className="truncate max-w-[180px]">{prevEntry.chapter.title}</span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  {nextEntry && (
+                    <button
+                      onClick={() => {
+                        setSelectedSubject(nextEntry.subject);
+                        setSelectedChapter(nextEntry.chapter);
+                      }}
+                      className="px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span className="truncate max-w-[180px]">{nextEntry.chapter.title}</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </>
             )}
           </div>
         ) : (

@@ -1,7 +1,28 @@
-import { useMemo, useState } from 'react';
-import { Award, Target, AlertTriangle, Trash2, ArrowRight, BarChart3, Clock } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import {
+  Award,
+  Target,
+  AlertTriangle,
+  Trash2,
+  ArrowRight,
+  BarChart3,
+  Clock,
+  Download,
+  Upload,
+  ExternalLink,
+  CheckCircle2,
+  XCircle,
+  MinusCircle,
+} from 'lucide-react';
 import type { MockTestResult } from '../types';
-import { getMistakeLog, getMockResults, getPracticeAttempts, removeMistakeEntry } from '../utils/storage';
+import {
+  exportAllData,
+  getMistakeLog,
+  getMockResults,
+  getPracticeAttempts,
+  importAllData,
+  removeMistakeEntry,
+} from '../utils/storage';
 
 interface AnalyticsDashboardProps {
   latestResult: MockTestResult | null;
@@ -13,7 +34,11 @@ export function AnalyticsDashboard({ latestResult, onDrillSubject }: AnalyticsDa
   const [selectedResult, setSelectedResult] = useState<MockTestResult | null>(
     latestResult || mockResults[0] || null
   );
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'correct' | 'incorrect' | 'unattempted'>('all');
   const [mistakes, setMistakes] = useState(() => getMistakeLog());
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const practiceAttempts = useMemo(() => Object.values(getPracticeAttempts()), []);
 
   const subjectStats = useMemo(() => {
@@ -35,8 +60,86 @@ export function AnalyticsDashboard({ latestResult, onDrillSubject }: AnalyticsDa
 
   const weakSubjects = subjectStats.filter((s) => s.accuracy < 60);
 
+  const filteredAttempts = useMemo(() => {
+    if (!selectedResult) return [];
+    return selectedResult.attempts.filter((a) => {
+      if (reviewFilter === 'correct') return a.isCorrect === true;
+      if (reviewFilter === 'incorrect') return a.isCorrect === false;
+      if (reviewFilter === 'unattempted') return !a.userAnswer;
+      return true;
+    });
+  }, [selectedResult, reviewFilter]);
+
+  const handleExport = () => {
+    const json = exportAllData();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gatekeeper-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupMsg('Backup downloaded as JSON.');
+    setTimeout(() => setBackupMsg(null), 3000);
+  };
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = importAllData(String(reader.result || ''));
+      setBackupMsg(res.message);
+      if (res.ok) {
+        setTimeout(() => window.location.reload(), 900);
+      } else {
+        setTimeout(() => setBackupMsg(null), 4000);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const trendResults = useMemo(() => [...mockResults].reverse().slice(-10), [mockResults]);
+
   return (
-    <div className="max-w-5xl mx-auto px-6 py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-3 py-5 sm:px-6 sm:py-8 space-y-6 sm:space-y-8">
+      {/* Backup / Restore Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F6] border border-[#E4E2DC] rounded-2xl px-5 py-3.5">
+        <div className="space-y-0.5">
+          <div className="text-xs font-semibold text-[#0F172A]">Progress Backup &amp; Sync</div>
+          <div className="text-[11px] text-[#64748B]">
+            Export or restore your notes progress, practice history, bookmarks, mistakes, and mock scores.
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {backupMsg && (
+            <span className="text-[11px] font-mono text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-1 rounded-full">
+              {backupMsg}
+            </span>
+          )}
+          <button
+            onClick={handleExport}
+            className="px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DC] hover:border-[#1D4ED8] hover:text-[#1D4ED8] text-xs font-medium text-[#334155] flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" /> Export JSON
+          </button>
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="px-3.5 py-1.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" /> Import JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            className="hidden"
+            onChange={handleImportFile}
+          />
+        </div>
+      </div>
+
       {/* Latest / Selected Mock Test Result Screen */}
       {selectedResult ? (
         <section className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-2xl p-6 space-y-6">
@@ -116,10 +219,123 @@ export function AnalyticsDashboard({ latestResult, onDrillSubject }: AnalyticsDa
               </div>
             ))}
           </div>
+
+          {/* Score Trend (when 2+ mocks submitted) */}
+          {trendResults.length >= 2 && (
+            <div className="bg-white border border-[#E4E2DC] rounded-xl p-4 space-y-3">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[#64748B]">
+                Mock Score Trend (Last {trendResults.length})
+              </div>
+              <div className="flex items-end gap-2 h-24 pt-2">
+                {trendResults.map((r) => {
+                  const pct = r.maxMarks > 0 ? Math.max(4, Math.round((Math.max(0, r.totalMarks) / r.maxMarks) * 100)) : 4;
+                  const isSel = r.id === selectedResult.id;
+                  return (
+                    <button
+                      key={r.id}
+                      onClick={() => setSelectedResult(r)}
+                      className="flex-1 flex flex-col items-center gap-1 group cursor-pointer"
+                      title={`${r.paperLabel}: ${r.totalMarks}/${r.maxMarks}`}
+                    >
+                      <span className="text-[10px] font-mono text-[#64748B] group-hover:text-[#1D4ED8]">
+                        {r.totalMarks}
+                      </span>
+                      <div
+                        className={`w-full rounded-t-md transition-colors ${
+                          isSel ? 'bg-[#1D4ED8]' : 'bg-[#C7D2FE] group-hover:bg-[#60A5FA]'
+                        }`}
+                        style={{ height: `${pct}%` }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Question-by-Question Review Table */}
+          <div className="bg-white border border-[#E4E2DC] rounded-xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#E4E2DC] bg-[#FAF9F6] flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#0F172A]">
+                Question-by-Question Review ({filteredAttempts.length})
+              </span>
+              <div className="flex items-center gap-1.5 text-[11px] font-mono">
+                {(['all', 'correct', 'incorrect', 'unattempted'] as const).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setReviewFilter(f)}
+                    className={`px-2.5 py-1 rounded-full border capitalize cursor-pointer ${
+                      reviewFilter === f
+                        ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
+                        : 'bg-white border-[#E4E2DC] text-[#475569] hover:border-[#1D4ED8]'
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="max-h-80 overflow-auto">
+              <table className="w-full min-w-[520px] text-xs text-left">
+                <thead className="sticky top-0 bg-white border-b border-[#E4E2DC] text-[10px] font-mono uppercase text-[#64748B]">
+                  <tr>
+                    <th className="px-3 py-2">Q#</th>
+                    <th className="px-3 py-2">Section</th>
+                    <th className="px-3 py-2">Type</th>
+                    <th className="px-3 py-2">Yours</th>
+                    <th className="px-3 py-2">Key</th>
+                    <th className="px-3 py-2">Status</th>
+                    <th className="px-3 py-2 text-right">Marks</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F4F2ED] font-mono">
+                  {filteredAttempts.map((a) => (
+                    <tr key={a.questionId} className="hover:bg-[#FAF9F6]">
+                      <td className="px-3 py-2 font-semibold text-[#0F172A]">{a.qnum}</td>
+                      <td className="px-3 py-2 font-sans text-[#475569]">
+                        {a.section === 'General Aptitude' ? 'GA' : 'CS'}
+                      </td>
+                      <td className="px-3 py-2 text-[#64748B]">{a.type}</td>
+                      <td className="px-3 py-2 text-[#0F172A]">{a.userAnswer || '—'}</td>
+                      <td className="px-3 py-2 text-[#1D4ED8]">{a.correctAnswer || 'N/A'}</td>
+                      <td className="px-3 py-2">
+                        {a.isCorrect === true && (
+                          <span className="inline-flex items-center gap-1 text-[#047857]">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Correct
+                          </span>
+                        )}
+                        {a.isCorrect === false && (
+                          <span className="inline-flex items-center gap-1 text-[#B91C1C]">
+                            <XCircle className="w-3.5 h-3.5" /> Wrong
+                          </span>
+                        )}
+                        {a.isCorrect === null && (
+                          <span className="inline-flex items-center gap-1 text-[#94A3B8]">
+                            <MinusCircle className="w-3.5 h-3.5" /> {a.userAnswer ? 'No key' : 'Skipped'}
+                          </span>
+                        )}
+                      </td>
+                      <td
+                        className={`px-3 py-2 text-right font-semibold ${
+                          a.marksAwarded > 0
+                            ? 'text-[#047857]'
+                            : a.marksAwarded < 0
+                            ? 'text-[#B91C1C]'
+                            : 'text-[#64748B]'
+                        }`}
+                      >
+                        {a.marksAwarded > 0 ? `+${a.marksAwarded}` : a.marksAwarded}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
       ) : (
         <section className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-2xl p-8 text-center text-[#64748B] text-sm">
-          No mock tests submitted yet. Take a PYQ Mock Test to see your Result Screen & Breakdown!
+          No mock tests submitted yet. Take a PYQ Mock Test to see your Result Screen, Review Table &amp; Score Trend!
         </section>
       )}
 
@@ -225,13 +441,26 @@ export function AnalyticsDashboard({ latestResult, onDrillSubject }: AnalyticsDa
                     Correct: <span className="text-[#047857] font-mono font-semibold">{m.correctAnswer}</span>
                   </div>
                 </div>
-                <button
-                  onClick={() => setMistakes(removeMistakeEntry(m.id))}
-                  className="p-1.5 text-[#94A3B8] hover:text-[#B91C1C] cursor-pointer"
-                  title="Remove from mistake log"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {m.qrUrl && (
+                    <a
+                      href={m.qrUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] border border-[#C7D2FE] hover:bg-[#1D4ED8] hover:text-white text-[11px] font-medium flex items-center gap-1 transition-colors"
+                      title="Open official solution"
+                    >
+                      Solution <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  <button
+                    onClick={() => setMistakes(removeMistakeEntry(m.id))}
+                    className="p-1.5 text-[#94A3B8] hover:text-[#B91C1C] cursor-pointer"
+                    title="Remove from mistake log"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
